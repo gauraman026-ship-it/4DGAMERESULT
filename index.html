@@ -23,49 +23,73 @@
         html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
 
         .sticky-top-section { flex-shrink: 0; background: #120c1f; z-index: 1000; width: 100%; border-bottom: 2px solid rgba(197, 160, 89, 0.3); will-change: transform; }
-        .header-top-banner { text-align: center; padding: 5px 8px 3px 8px; }
-        .banner-title { font-size: 1.15em; font-weight: 700; color: #ffffff; font-family: serif; line-height: 1.2; }
-        .banner-subtitle { font-size: 0.55em; font-weight: 800; color: #cccccc; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
+        .header-top-banner { text-align: center; padding: 4px 8px 2px 8px; }
+        .banner-title { font-size: 1.1em; font-weight: 700; color: #ffffff; font-family: serif; line-height: 1.2; }
+        .banner-subtitle { font-size: 0.52em; font-weight: 800; color: #cccccc; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
 
-        /* Marquee / Ticker CSS */
-        .banner-ticker-bar {
+        /* Premium Slim Canvas Scroll Bar CSS */
+        .canvas-premium {
           width: 100%;
-          background: linear-gradient(90deg,#080808,#251806,#080808);
-          border-top: 1px solid #d6ad55;
-          border-bottom: 1px solid #d6ad55;
-          padding: 6px 0;
           overflow: hidden;
           white-space: nowrap;
+          padding: 5px 0;
+          background: linear-gradient(
+            110deg,
+            #ffffff,
+            #fff9e9,
+            #f4e4b8,
+            #ffffff
+          );
+          border-top: 1px solid #c9a44d;
+          border-bottom: 1px solid #c9a44d;
+          box-shadow: 0 2px 10px rgba(170,130,40,.15);
         }
-        .ticker-track {
-          display: flex;
+
+        .canvas-track {
+          display: inline-flex;
+          align-items: center;
           width: max-content;
-          animation: canvasMove 45s linear infinite;
+          animation: royalCanvas 32s linear infinite;
         }
-        .ticker-track span {
-          flex-shrink: 0;
-          white-space: nowrap;
-          padding-right: 35px;
-          color: #f5d783;
-          font-size: 12px;
-          font-weight: 700;
-          letter-spacing: 0.8px;
+
+        .canvas-track span {
+          display: inline-block;
+          padding: 0 22px;
+          font-family: Arial, sans-serif;
+          font-size: 11.5px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          color: #8b651a;
+          text-shadow: 0 1px 1px #fff;
         }
-        @keyframes canvasMove {
+
+        @keyframes royalCanvas {
           from { transform: translateX(0); }
           to { transform: translateX(-50%); }
         }
 
-        .next-draw-container { text-align: center; padding: 3px 0 5px 0; }
-        .next-draw-label { font-size: 0.48em; font-weight: 700; color: #aaa; text-transform: uppercase; }
-        .next-draw-timer { font-size: 0.95em; font-weight: 700; color: #f3df9b; font-family: monospace; }
+        .canvas-premium:hover .canvas-track {
+          animation-play-state: paused;
+        }
 
-        .filters-bar { display: flex; gap: 8px; padding: 5px 10px; background: #181124; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-        .filter-group-label { font-size: 0.48em; font-weight: 700; color: #999; text-transform: uppercase; padding: 0 2px 2px 2px; }
+        @media(max-width:600px) {
+          .canvas-premium { padding: 4px 0; }
+          .canvas-track span {
+            font-size: 10.5px;
+            padding: 0 16px;
+          }
+        }
+
+        .next-draw-container { text-align: center; padding: 2px 0 4px 0; }
+        .next-draw-label { font-size: 0.45em; font-weight: 700; color: #aaa; text-transform: uppercase; }
+        .next-draw-timer { font-size: 0.9em; font-weight: 700; color: #f3df9b; font-family: monospace; }
+
+        .filters-bar { display: flex; gap: 8px; padding: 4px 10px; background: #181124; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+        .filter-group-label { font-size: 0.45em; font-weight: 700; color: #999; text-transform: uppercase; padding: 0 2px 2px 2px; }
         .filter-item { flex: 1; display: flex; flex-direction: column; }
-        .date-picker-wrapper, .series-select { background: #ffffff; border-radius: 6px; padding: 4px 8px; border: 1px solid #443b5e; font-size: 0.7em; font-weight: 700; width: 100%; outline: none; }
+        .date-picker-wrapper, .series-select { background: #ffffff; border-radius: 6px; padding: 3px 8px; border: 1px solid #443b5e; font-size: 0.7em; font-weight: 700; width: 100%; outline: none; }
 
-        .completed-bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px; background: #0b0714; font-size: 0.58em; font-weight: 700; color: #cccccc; border-top: 1px solid rgba(255,255,255,0.08); }
+        .completed-bar { display: flex; justify-content: space-between; align-items: center; padding: 3px 12px; background: #0b0714; font-size: 0.55em; font-weight: 700; color: #cccccc; border-top: 1px solid rgba(255,255,255,0.08); }
         
         @keyframes liveBlink {
           0% { opacity: 1; transform: scale(1); }
@@ -114,19 +138,30 @@
     <div class="sticky-top-section">
         <div class="header-top-banner">
             <div class="banner-title">Canvas Play Night</div>
-            <div class="banner-subtitle" style="color: var(--gold-light); font-size: 0.75em; margin-bottom: 1px;">2D Result</div>
-            <div class="banner-subtitle" style="font-size: 0.52em;">Kohinoor Enterprises &bull; Amusement</div>
+            <div class="banner-subtitle" style="color: var(--gold-light); font-size: 0.72em; margin-bottom: 1px;">2D Result</div>
+            <div class="banner-subtitle" style="font-size: 0.5em;">Kohinoor Enterprises &bull; Amusement</div>
         </div>
 
-        <div class="banner-ticker-bar">
-            <div class="ticker-track">
-                <span>
-                    👑 WELCOME TO CΛNVΛS PLAY NIGHT™ ✦ LIVE RESULTS ✦ FAST UPDATES ✦ OFFICIAL ANNOUNCEMENTS ✦ PREMIUM ENTERTAINMENT ✦ TRUST • TRANSPARENCY • COMMITMENT ✦ YOUR TRUST IS OUR PRIORITY ✦ POWERED BY KOHINOOR ENTERPRISES AMUSEMENT ✦ STRICTLY 18+ ONLY
-                </span>
-                <span aria-hidden="true">
-                    👑 WELCOME TO CΛNVΛS PLAY NIGHT™ ✦ LIVE RESULTS ✦ FAST UPDATES ✦ OFFICIAL ANNOUNCEMENTS ✦ PREMIUM ENTERTAINMENT ✦ TRUST • TRANSPARENCY • COMMITMENT ✦ YOUR TRUST IS OUR PRIORITY ✦ POWERED BY KOHINOOR ENTERPRISES AMUSEMENT ✦ STRICTLY 18+ ONLY
-                </span>
-            </div>
+        <div class="canvas-premium">
+          <div class="canvas-track">
+            <span>✦ WELCOME TO CΛNVΛS PLAY NIGHT™ ✦</span>
+            <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
+            <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
+            <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
+            <span>◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
+            <span>♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
+            <span>🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
+            <span>✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
+
+            <span>✦ WELCOME TO CΛNVΛS PLAY NIGHT™ ✦</span>
+            <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
+            <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
+            <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
+            <span>◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
+            <span>♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
+            <span>🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
+            <span>✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
+          </div>
         </div>
 
         <div class="next-draw-container">
