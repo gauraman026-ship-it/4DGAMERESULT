@@ -27,12 +27,12 @@
         .banner-title { font-size: 1.1em; font-weight: 700; color: #ffffff; font-family: serif; line-height: 1.2; }
         .banner-subtitle { font-size: 0.52em; font-weight: 800; color: #cccccc; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
 
-        /* Premium Slim Canvas Scroll Bar CSS */
+        /* Slimmer Premium Scroll Bar CSS */
         .canvas-premium {
           width: 100%;
           overflow: hidden;
           white-space: nowrap;
-          padding: 5px 0;
+          padding: 2px 0; /* यहाँ पैडिंग कम कर दी गई है ताकि पट्टी पतली हो जाए */
           background: linear-gradient(
             110deg,
             #ffffff,
@@ -56,7 +56,7 @@
           display: inline-block;
           padding: 0 22px;
           font-family: Arial, sans-serif;
-          font-size: 11.5px;
+          font-size: 10.5px; /* टेक्स्ट साइज़ भी थोड़ा स्लिम किया गया है */
           font-weight: 900;
           letter-spacing: 1px;
           color: #8b651a;
@@ -73,9 +73,9 @@
         }
 
         @media(max-width:600px) {
-          .canvas-premium { padding: 4px 0; }
+          .canvas-premium { padding: 1.5px 0; }
           .canvas-track span {
-            font-size: 10.5px;
+            font-size: 10px;
             padding: 0 16px;
           }
         }
@@ -101,16 +101,12 @@
 
         .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 8px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; background: var(--bg-dark); contain: content; }
         
-        /* Result Block & Cream Background Customization */
         .result-block { background: #fdfbf7 !important; border: 1px solid #dcd6cd; border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
-        
-        /* Attractive Gradient Time Header */
         .time-header { font-weight: 900; display: flex; align-items: center; justify-content: center !important; background: linear-gradient(135deg, #1d3557, #457b9d) !important; color: #ffffff !important; padding: 6px !important; font-size: 0.8em !important; }
         
         .chart-table { display: flex; flex-direction: column; width: 100%; background: #fdfbf7 !important; }
         .row-grid { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; }
         
-        /* Cells background matching cream theme */
         .cell { background: #fdfbf7 !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid #eae2d6 !important; }
         .red-pair { color: #d32f2f !important; font-weight: 900 !important; }
 
@@ -274,7 +270,7 @@
             dateInput.max = todayStr;
             
             let minDateObj = new Date();
-            minDateObj.setDate(minDateObj.getDate() - 7);
+            minDateObj.setDate(minDateObj.getDate() - 2);
             dateInput.min = minDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         });
 
@@ -413,7 +409,7 @@
         function cleanOldFirebaseData() {
             if (cleanupDone) return;
             cleanupDone = true;
-            let cutoffTime = Date.now() - (7 * 24 * 60 * 60 * 1000);
+            let cutoffTime = Date.now() - (2 * 24 * 60 * 60 * 1000);
             let dbRef = firebase.database().ref('resultsData/blocks');
             
             dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
@@ -460,7 +456,7 @@
                 let blockRef = firebase.database().ref('resultsData/blocks/' + timeKey);
                 
                 blockRef.once('value').then(existingSnap => {
-                    if (existingSnap.exists() && !customTime) return;
+                    if (existingSnap.exists()) return;
 
                     let newBlock = `<div class="result-block"><div class="time-header">${timeString}</div><div class="chart-table">`;
                     
@@ -590,10 +586,10 @@
             const db = firebase.database();
             db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
 
-            let sevenDaysAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+            let twoDaysAgo = Date.now() - (2 * 24 * 60 * 60 * 1000);
             db.ref('resultsData/blocks')
               .orderByChild('timestamp')
-              .startAt(sevenDaysAgo)
+              .startAt(twoDaysAgo)
               .on('value', snapshot => {
                   globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
                   processSnapshotData(globalDatabaseCache);
