@@ -32,7 +32,7 @@
           width: 100%;
           overflow: hidden;
           white-space: nowrap;
-          padding: 2px 0; /* यहाँ पैडिंग कम कर दी गई है ताकि पट्टी पतली हो जाए */
+          padding: 2px 0;
           background: linear-gradient(
             110deg,
             #ffffff,
@@ -56,7 +56,7 @@
           display: inline-block;
           padding: 0 22px;
           font-family: Arial, sans-serif;
-          font-size: 10.5px; /* टेक्स्ट साइज़ भी थोड़ा स्लिम किया गया है */
+          font-size: 10.5px;
           font-weight: 900;
           letter-spacing: 1px;
           color: #8b651a;
@@ -270,7 +270,7 @@
             dateInput.max = todayStr;
             
             let minDateObj = new Date();
-            minDateObj.setDate(minDateObj.getDate() - 2);
+            minDateObj.setDate(minDateObj.getDate() - 30); // पिछले 30 दिन तक की तारीख चुनने की अनुमति
             dateInput.min = minDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         });
 
@@ -393,7 +393,27 @@
         }
 
         function onDateChanged() {
-            processSnapshotData(globalDatabaseCache);
+            let selectedDateVal = document.getElementById('dateFilterInput').value;
+            let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+            if (selectedDateVal && selectedDateVal !== todayStr) {
+                // अगर यूज़र कोई पुरानी तारीख चुनता है, तो डेटाबेस से उस तारीख का डेटा ऑन-डिमांड फेच करें
+                let parts = selectedDateVal.split('-');
+                let targetYearNum = parts[0];
+                let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                let targetDay = parseInt(parts[2], 10);
+                let targetMonthShort = dObj.toLocaleString('en-GB', { month: 'short' });
+
+                let dateKeyPrefix = `${String(targetDay).padStart(2, '0')}_${targetMonthShort}_${targetYearNum}`;
+                
+                firebase.database().ref('resultsData/blocks').orderByKey().startAt(dateKeyPrefix).endAt(dateKeyPrefix + "\uf8ff").once('value', snapshot => {
+                    let fetchedData = snapshot.exists() ? snapshot.val() : {};
+                    processSnapshotData(fetchedData);
+                });
+            } else {
+                // अगर आज की तारीख है, तो तुरंत लोकल कैश से दिखाएं (सुपर फास्ट)
+                processSnapshotData(globalDatabaseCache);
+            }
         }
 
         function getSeededIndex(seedString, maxLimit) {
@@ -409,7 +429,7 @@
         function cleanOldFirebaseData() {
             if (cleanupDone) return;
             cleanupDone = true;
-            let cutoffTime = Date.now() - (2 * 24 * 60 * 60 * 1000);
+            let cutoffTime = Date.now() - (30 * 24 * 60 * 60 * 1000); // 30 दिन पुराना डेटा साफ होगा
             let dbRef = firebase.database().ref('resultsData/blocks');
             
             dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
@@ -515,9 +535,8 @@
             });
         }
 
-        function processSnapshotData(snapshotVal) {
+        function processSnapshotData(blocksObj) {
             let todayContainer = document.getElementById('today-container');
-            let blocksObj = snapshotVal.blocks || snapshotVal;
             if (!blocksObj || typeof blocksObj !== 'object') blocksObj = {};
 
             let selectedDateVal = document.getElementById('dateFilterInput').value; 
@@ -586,13 +605,22 @@
             const db = firebase.database();
             db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
 
-            let twoDaysAgo = Date.now() - (2 * 24 * 60 * 60 * 1000);
-            db.ref('resultsData/blocks')
-              .orderByChild('timestamp')
-              .startAt(twoDaysAgo)
+            // ऐप खुलते वक्त केवल आज की तारीख का डेटा लोड होगा (सुपर फास्ट ओपनिंग के लिए)
+            let nDate = new Date();
+            let todayDay = nDate.getDate();
+            let todayMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
+            let todayYearNum = String(nDate.getFullYear());
+            let todayKeyPrefix = `${String(todayDay).padStart(2, '0')}_${todayMonthShort}_${todayYearNum}`;
+
+            db.ref('resultsData/blocks').orderByKey().startAt(todayKeyPrefix).endAt(todayKeyPrefix + "\uf8ff")
               .on('value', snapshot => {
                   globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
-                  processSnapshotData(globalDatabaseCache);
+                  // अगर आज की तारीख सिलेक्टेड है, तो तुरंत प्रोसेस करें
+                  let selectedDateVal = document.getElementById('dateFilterInput').value;
+                  let todayStr = nDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                  if (!selectedDateVal || selectedDateVal === todayStr) {
+                      processSnapshotData(globalDatabaseCache);
+                  }
                   cleanOldFirebaseData();
               });
 
