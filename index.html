@@ -198,7 +198,9 @@
 
     <div class="main-scroll-viewport" id="scrollViewport">
         <div id="todayMainSection">
-            <div id="today-container"></div>
+            <div id="today-container">
+                <div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>
+            </div>
         </div>
 
         <footer class="site-footer">
@@ -270,7 +272,7 @@
             dateInput.max = todayStr;
             
             let minDateObj = new Date();
-            minDateObj.setDate(minDateObj.getDate() - 30); // पिछले 30 दिन तक की तारीख चुनने की अनुमति
+            minDateObj.setDate(minDateObj.getDate() - 30);
             dateInput.min = minDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
         });
 
@@ -397,7 +399,10 @@
             let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
             if (selectedDateVal && selectedDateVal !== todayStr) {
-                // अगर यूज़र कोई पुरानी तारीख चुनता है, तो डेटाबेस से उस तारीख का डेटा ऑन-डिमांड फेच करें
+                // Pichli date select karte hi screen par Loading Result dikhayega
+                document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
+                document.getElementById('drawsCounterText').innerText = "Completed: ...";
+
                 let parts = selectedDateVal.split('-');
                 let targetYearNum = parts[0];
                 let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -411,7 +416,6 @@
                     processSnapshotData(fetchedData);
                 });
             } else {
-                // अगर आज की तारीख है, तो तुरंत लोकल कैश से दिखाएं (सुपर फास्ट)
                 processSnapshotData(globalDatabaseCache);
             }
         }
@@ -429,7 +433,7 @@
         function cleanOldFirebaseData() {
             if (cleanupDone) return;
             cleanupDone = true;
-            let cutoffTime = Date.now() - (30 * 24 * 60 * 60 * 1000); // 30 दिन पुराना डेटा साफ होगा
+            let cutoffTime = Date.now() - (30 * 24 * 60 * 60 * 1000);
             let dbRef = firebase.database().ref('resultsData/blocks');
             
             dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
@@ -605,7 +609,6 @@
             const db = firebase.database();
             db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
 
-            // ऐप खुलते वक्त केवल आज की तारीख का डेटा लोड होगा (सुपर फास्ट ओपनिंग के लिए)
             let nDate = new Date();
             let todayDay = nDate.getDate();
             let todayMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
@@ -615,7 +618,6 @@
             db.ref('resultsData/blocks').orderByKey().startAt(todayKeyPrefix).endAt(todayKeyPrefix + "\uf8ff")
               .on('value', snapshot => {
                   globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
-                  // अगर आज की तारीख सिलेक्टेड है, तो तुरंत प्रोसेस करें
                   let selectedDateVal = document.getElementById('dateFilterInput').value;
                   let todayStr = nDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
                   if (!selectedDateVal || selectedDateVal === todayStr) {
