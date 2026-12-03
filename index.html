@@ -2,1143 +2,674 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CΛNVΛS™ - KOHINOOR ENTERPRISES</title>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    
+    <!-- Minimal Firebase SDKs (Compat only) -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body { 
-            background: #030303; 
-            color: #fff; 
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-            text-align: center; 
-            overflow: hidden;
-            position: relative;
-            height: 100dvh; 
-            display: flex;
-            flex-direction: column;
+        :root {
+          --bg-dark: #120c1f;
+          --header-bg: #120c1f;
+          --gold-primary: #c5a059;
+          --gold-light: #e6c57e;
+          --accent-red: #d32f2f;
+          --text-main: #111111;
         }
 
-        #user-view {
-            display: flex;
-            flex-direction: column;
-            height: 100%;
-            overflow: hidden;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent !important; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
+
+        .sticky-top-section { flex-shrink: 0; background: #120c1f; z-index: 1000; width: 100%; border-bottom: 2px solid rgba(197, 160, 89, 0.3); will-change: transform; }
+        .header-top-banner { text-align: center; padding: 6px 8px 3px 8px; }
         
-        .header-panel { 
-            background: linear-gradient(135deg, #120c1f, #181124); 
-            border-bottom: 2px solid rgba(197, 160, 89, 0.8); 
-            padding: 4px 6px; 
-            margin-bottom: 2px; 
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
-            position: relative;
-            flex-shrink: 0;
+        /* यहाँ नाम का साइज़ बड़ा कर दिया गया है */
+        .banner-title { font-size: 1.5em; font-weight: 900; color: #ffffff; font-family: serif; letter-spacing: 1px; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .banner-subtitle { font-size: 0.55em; font-weight: 800; color: #cccccc; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+        /* Slimmer Premium Scroll Bar CSS */
+        .canvas-premium {
+          width: 100%;
+          overflow: hidden;
+          white-space: nowrap;
+          padding: 2px 0;
+          background: linear-gradient(
+            110deg,
+            #ffffff,
+            #fff9e9,
+            #f4e4b8,
+            #ffffff
+          );
+          border-top: 1px solid #c9a44d;
+          border-bottom: 1px solid #c9a44d;
+          box-shadow: 0 2px 10px rgba(170,130,40,.15);
         }
 
-        .canvas-banner {
-            width: 100%;
-            max-width: 100%;
-            background: transparent;
-            border: none;
-            padding: 2px 4px;
-            margin-bottom: 2px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-            box-sizing: border-box;
-            font-family: serif;
+        .canvas-track {
+          display: inline-flex;
+          align-items: center;
+          width: max-content;
+          animation: royalCanvas 32s linear infinite;
         }
 
-        .canvas-title {
-            font-size: 6.3vw;
-            font-weight: 900;
-            letter-spacing: 2px;
-            line-height: 1.1;
-            color: #ffffff;
-            text-transform: uppercase;
-            text-shadow: 0 2px 8px rgba(230, 197, 126, 0.4);
+        .canvas-track span {
+          display: inline-block;
+          padding: 0 22px;
+          font-family: Arial, sans-serif;
+          font-size: 10.5px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          color: #8b651a;
+          text-shadow: 0 1px 1px #fff;
         }
 
-        .canvas-skill {
-            font-size: 2.5vw;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #e6c57e;
-            text-transform: uppercase;
-            margin-top: 2px;
-            line-height: 1.0;
+        @keyframes royalCanvas {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
         }
 
-        .canvas-company {
-            margin-top: 2px;
-            font-size: 2.1vw;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: #cccccc;
-            text-transform: uppercase;
+        .canvas-premium:hover .canvas-track {
+          animation-play-state: paused;
         }
 
-        @media (min-width: 480px) {
-            .canvas-title { font-size: 24px; }
-            .canvas-skill { font-size: 10px; }
-            .canvas-company { font-size: 8px; }
+        @media(max-width:600px) {
+          .canvas-premium { padding: 1.5px 0; }
+          .canvas-track span {
+            font-size: 10px;
+            padding: 0 16px;
+          }
         }
+
+        .next-draw-container { text-align: center; padding: 2px 0 4px 0; }
+        .next-draw-label { font-size: 0.45em; font-weight: 700; color: #aaa; text-transform: uppercase; }
+        .next-draw-timer { font-size: 0.9em; font-weight: 700; color: #f3df9b; font-family: monospace; }
+
+        .filters-bar { display: flex; gap: 8px; padding: 4px 10px; background: #181124; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+        .filter-group-label { font-size: 0.45em; font-weight: 700; color: #999; text-transform: uppercase; padding: 0 2px 2px 2px; }
+        .filter-item { flex: 1; display: flex; flex-direction: column; }
+        .date-picker-wrapper, .series-select { background: #ffffff; border-radius: 6px; padding: 3px 8px; border: 1px solid #443b5e; font-size: 0.7em; font-weight: 700; width: 100%; outline: none; }
+
+        .completed-bar { display: flex; justify-content: space-between; align-items: center; padding: 3px 12px; background: #0b0714; font-size: 0.55em; font-weight: 700; color: #cccccc; border-top: 1px solid rgba(255,255,255,0.08); }
         
-        /* SEAMLESS CONTINUOUS MARQUEE LOOP */
-        .scrolling-banner-outer {
-            display: flex;
-            align-items: center;
-            background: linear-gradient(110deg, #ffffff, #fff9e9, #f4e4b8, #ffffff);
-            border: 1px solid #c9a44d;
-            border-radius: 4px;
-            margin-bottom: 2px;
-            box-shadow: 0 2px 8px rgba(170,130,40,.18);
-            padding: 2px 0;
-            overflow: hidden;
+        @keyframes liveBlink {
+          0% { opacity: 1; transform: scale(1); }
+          50% { opacity: 0.3; transform: scale(1.15); }
+          100% { opacity: 1; transform: scale(1); }
         }
+        .live-indicator { display: flex; align-items: center; gap: 4px; color: var(--accent-red); font-weight: 900; animation: liveBlink 1.2s infinite ease-in-out; }
+        .live-dot { height: 6px; width: 6px; background-color: var(--accent-red); border-radius: 50%; display: inline-block; animation: liveBlink 1s infinite ease-in-out; box-shadow: 0 0 6px var(--accent-red); }
 
-        .scrolling-banner-container {
-            display: flex;
-            width: 100%;
-            overflow: hidden;
-            user-select: none;
-        }
-
-        .scrolling-track {
-            display: flex;
-            flex-shrink: 0;
-            align-items: center;
-            min-width: 100%;
-            animation: royalCanvasLoop 45s linear infinite;
-            will-change: transform;
-        }
-
-        .scrolling-banner-container:hover .scrolling-track {
-            animation-play-state: paused;
-        }
-
-        @keyframes royalCanvasLoop {
-            0% { transform: translate3d(0, 0, 0); }
-            100% { transform: translate3d(-100%, 0, 0); }
-        }
-
-        .marquee-text-item {
-            display: inline-block;
-            white-space: nowrap;
-            padding: 0 22px;
-            font-family: Arial, sans-serif;
-            font-size: 9.5px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            color: #8b651a;
-            text-shadow: 0 1px 1px #fff;
-            text-transform: uppercase;
-            line-height: 1.2;
-        }
-
-        .clock { 
-            font-size: 11px; 
-            color: #4ade80; 
-            font-weight: 900; 
-            margin: 1px 0; 
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1); 
-            font-family: monospace; 
-            letter-spacing: 1px;
-        }
+        .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 8px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; background: var(--bg-dark); contain: content; }
         
-        .slot-display { 
-            display: flex; 
-            justify-content: space-between; 
-            gap: 6px;
-            max-width: 290px;
-            margin: 1px auto 0 auto;
-            background: transparent; 
-            border: none; 
-            border-radius: 4px; 
-            padding: 0; 
-        }
-        .slot-box { 
-            flex: 1;
-            font-size: 6px; 
-            color: #000000; 
-            text-transform: uppercase; 
-            font-weight: 900; 
-            letter-spacing: 0.5px; 
-            background: rgba(255, 255, 255, 0.85);
-            border: 0.5px solid rgba(164, 123, 50, 0.6); 
-            padding: 1.5px 3px;
-            border-radius: 3px;
-            text-align: center;
-        }
-        .slot-box span { 
-            display: block; 
-            font-size: 9px; 
-            color: #000000; 
-            font-weight: 900; 
-            margin-top: 1px; 
-            font-family: monospace; 
-            letter-spacing: 0.8px;
-        }
-        #next-slot-view {
-            color: #0b5e20 !important;
-        }
-
-        @keyframes pulseGlow { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
-        .live-tag { color: #ff2222; font-size: 6px; font-weight: 900; animation: pulseGlow 0.8s infinite ease-in-out; display: inline-block; margin-right: 3px; text-shadow: 0 0 5px rgba(255,0,0,0.6); }
-
-        .loading-text {
-            color: #3b82f6 !important;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 30px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            animation: pulseGlow 1.2s infinite;
-        }
-
-        .date-picker-bar {
-            background: #000000 !important;
-            margin: 0 6px 2px 6px;
-            padding: 2.5px 10px;
-            border: 1px solid rgba(255, 215, 0, 0.4);
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-        .date-picker-bar label {
-            font-size: 7.5px;
-            font-weight: 700;
-            color: #ffd700 !important;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            cursor: pointer;
-        }
-        .date-picker-bar input[type="date"] {
-            background: #000000;
-            border: 1.5px solid rgba(255, 255, 255, 0.65);
-            color: #ffffff !important;
-            padding: 1px 6px;
-            border-radius: 3px;
-            font-size: 9px;
-            font-family: monospace;
-            font-weight: 900;
-            outline: none;
-            cursor: pointer;
-            min-width: 105px;
-        }
+        .result-block { background: #fdfbf7 !important; border: 1px solid #dcd6cd; border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
+        .time-header { font-weight: 900; display: flex; align-items: center; justify-content: center !important; background: linear-gradient(135deg, #1d3557, #457b9d) !important; color: #ffffff !important; padding: 6px !important; font-size: 0.8em !important; }
         
-        .table-container {
-            flex: 1;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            margin: 0 6px;
-            padding-bottom: 0;
-            background: #030303;
-            display: flex;
-            flex-direction: column;
-        }
-
-        table { width: 100%; border-collapse: separate; border-spacing: 0 2.5px; background: #030303; padding: 0; table-layout: fixed; }
-        th { 
-            background: #000000 !important; 
-            color: #ffd700; 
-            padding: 3.5px 4px; 
-            font-size: 8px; 
-            border-top: 1px solid rgba(255, 215, 0, 0.4);
-            border-bottom: 1px solid rgba(255, 215, 0, 0.4); 
-            letter-spacing: 0.6px; 
-            font-weight: 700;
-            position: sticky;
-            top: 0;
-            z-index: 10;
-        }
-        th:nth-child(1) { width: 22%; }
-        th:nth-child(2), th:nth-child(3), th:nth-child(4) { width: 26%; }
-        th:first-child { border-radius: 3px 0 0 3px; border-left: 1px solid rgba(255, 215, 0, 0.4); }
-        th:last-child { border-radius: 0 3px 3px 0; border-right: 1px solid rgba(255, 215, 0, 0.4); }
-        td { padding: 0 2px; }
+        .chart-table { display: flex; flex-direction: column; width: 100%; background: #fdfbf7 !important; }
+        .row-grid { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; }
         
-        .time-col { 
-            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9) !important; 
-            color: #111111 !important; 
-            font-size: 8px !important; 
-            font-family: monospace; 
-            font-weight: 800; 
-            border-radius: 3px 0 0 3px;
-            border-left: 1.5px solid #64748b; 
-            border-top: 0.5px solid #cbd5e1;
-            border-bottom: 0.5px solid #cbd5e1;
-            text-align: center;
-            padding: 2px 1px !important; 
-            white-space: nowrap;
-        }
+        .cell { background: #fdfbf7 !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid #eae2d6 !important; }
+        .red-pair { color: #d32f2f !important; font-weight: 900 !important; }
+
+        .site-footer { background: #121212 !important; border-top: 1px solid #333; padding: 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; margin-top: auto; }
+        .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-bottom: 3px; }
+        .footer-links a { color: var(--gold-light); text-decoration: none; cursor: pointer; font-weight: 700; }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-card { background: #1e1e1e; border: 2px solid var(--gold-primary); border-radius: 8px; width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto; padding: 15px; color: #fff; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(197, 160, 89, 0.3); padding-bottom: 8px; margin-bottom: 10px; }
+        .modal-title { color: var(--gold-primary); font-size: 0.85em; font-weight: 900; }
+        .modal-close { background: none; border: none; color: var(--accent-red); font-size: 1.2em; font-weight: 900; cursor: pointer; }
+        .modal-body { color: #ccc; font-size: 0.75em; line-height: 1.5; }
+        .modal-body p { margin-bottom: 8px; }
+        .modal-body ul { padding-left: 15px; margin-bottom: 8px; }
         
-        .block-cell { 
-            display: block; 
-            width: 100%;
-            padding: 4px 1px; 
-            font-weight: 900; 
-            font-size: 13.5px; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            letter-spacing: 0.5px;
-            text-align: center;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.2);
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.2);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .res-a {
-            color: #ffffff !important;
-            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%) !important;
-            border-left: 2.5px solid #991b1b;
-            border-radius: 3px 0 0 3px;
-        }
-
-        .res-b {
-            color: #111111 !important;
-            background: linear-gradient(135deg, #bbf7d0 0%, #4ade80 100%) !important;
-        }
-
-        .res-c {
-            color: #422006 !important; 
-            background: linear-gradient(135deg, #fef08a 0%, #eab308 100%) !important; 
-            border-right: 2.5px solid #a16207;
-            border-radius: 0 3px 3px 0;
-        }
-
-        .footer-nav-section {
-            background: radial-gradient(circle at center, #221c19 0%, #030303 100%);
-            padding: 3.5px 6px;
-            border-top: 2px solid rgba(255, 215, 0, 0.5);
-            text-align: center;
-            box-shadow: 0 -5px 15px rgba(0,0,0,0.8);
-            margin-top: auto;
-            flex-shrink: 0;
-        }
-
-        .footer-links-container {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 4px 8px;
-            margin-bottom: 1px;
-        }
-
-        .footer-links-container a {
-            color: #94a3b8;
-            font-size: 7.5px;
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .footer-links-container a:hover {
-            color: #ffd700;
-        }
-
-        .footer-divider {
-            color: #444;
-            font-size: 7px;
-            display: inline-block;
-        }
-
-        .copyright-text {
-            color: #ffd700;
-            font-size: 6.5px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-        }
-
-        #secret-trigger {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            width: 50px;
-            height: 50px;
-            z-index: 9998;
-            background: transparent;
-            opacity: 0;
-        }
-
-        #admin-panel { 
-            display: none; 
-            background: rgba(18, 15, 13, 0.98); 
-            backdrop-filter: blur(15px);
-            padding: 4px 6px;
-            border: 1px solid #ffd700; 
-            border-radius: 8px; 
-            position: fixed; 
-            top: 2px; 
-            left: 1%; 
-            right: 1%; 
-            z-index: 9999; 
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); 
-            max-height: 94vh;
-            overflow-y: auto; 
-            transform: scale(0.85);
-            transform-origin: top center;
-        }
-        .status-bar { 
-            background: #050505; 
-            color: #00ff41; 
-            padding: 4px 6px; 
-            font-size: 9px; 
-            margin-bottom: 4px; 
-            border-radius: 4px; 
-            border: 1px solid rgba(0, 255, 65, 0.2); 
-            font-family: monospace;
-            font-weight: bold;
-        }
-        .admin-btn { 
-            background: linear-gradient(135deg, #ffd700, #b38600); 
-            color: #000; 
-            border: none; 
-            padding: 6px; 
-            width: 100%; 
-            border-radius: 4px; 
-            font-weight: 900; 
-            font-size: 10.5px;
-            margin-top: 3px; 
-            cursor: pointer; 
-        }
-        .num-input { 
-            width: 30%; 
-            background: #050505; 
-            border: 1px solid #333; 
-            color: #ffeb3b; 
-            font-size: 12px; 
-            text-align: center; 
-            padding: 3px; 
-            margin: 2px; 
-            border-radius: 4px; 
-            font-family: monospace;
-            font-weight: 800;
-        }
-        
-        .block-control-box { background: rgba(5, 5, 5, 0.85); padding: 4px 6px; border-radius: 5px; margin-top: 3px; border: 1px solid rgba(255, 215, 0, 0.2); text-align: left; }
-        .block-control-box h4 { color: #ff5722; font-size: 8.5px; margin-bottom: 2px; text-transform: uppercase; font-weight: 800; }
-        .block-input-row { display: flex; gap: 4px; margin-bottom: 3px; }
-        .block-input-row input { flex: 1; background: #050505; border: 1px solid #333; color: #fff; padding: 3px 5px; border-radius: 3px; font-size: 10px; font-family: monospace; }
-        .block-input-row button { background: #d32f2f; color: #fff; border: none; padding: 0 8px; border-radius: 3px; font-weight: 800; font-size: 9px; cursor: pointer; }
-        .blocked-tags-container { display: flex; flex-wrap: wrap; gap: 3px; max-height: 35px; overflow-y: auto; }
-        .blocked-tag { background: #1a1412; border: 1px solid rgba(255, 215, 0, 0.5); color: #ffd700; padding: 1px 3px; border-radius: 3px; font-size: 8px; display: inline-flex; align-items: center; gap: 2px; font-family: monospace; }
-        .blocked-tag span { cursor: pointer; color: #fff; font-weight: 900; background: rgba(255,255,255,0.1); border-radius: 50%; width: 10px; height: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 7px; }
+        .admin-input { width: 100%; background: #111; border: 1px solid var(--gold-primary); color: #fff; padding: 8px; border-radius: 4px; margin-bottom: 8px; font-size: 0.85em; }
+        .admin-btn { font-weight: 900; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 0.75em; }
     </style>
 </head>
 <body>
 
-    <audio id="keepAwakeAudio" loop style="display:none;">
-        <source src="https://actions.google.com/sounds/v1/ambiences/rain_heavy.ogg" type="audio/ogg">
-    </audio>
+    <div id="bottomCornerTrigger" style="position: fixed; bottom: 0; right: 0; width: 45px; height: 45px; z-index: 99999; background: transparent;"></div>
 
-    <div id="activity-simulator" style="display:none; opacity:0; position:absolute;">0</div>
-
-    <div id="info-modal" onclick="closeInfoModal()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:10000; justify-content:center; align-items:center; padding:15px; backdrop-filter:blur(5px);">
-        <div style="background:#221c19; border:2px solid #ffd700; padding:20px; border-radius:12px; max-width:400px; width:100%; color:#fff; text-align:left; position:relative; max-height:80vh; overflow-y:auto; box-shadow: 0 10px 30px rgba(0,0,0,0.9);" onclick="event.stopPropagation()">
-            <h3 id="info-title" style="color:#ffd700; margin-bottom:10px; font-size:18px; border-bottom:1px solid rgba(255,215,0,0.3); padding-bottom:6px;"></h3>
-            <p id="info-content" style="font-size:12px; line-height:1.6; color:#ccc; white-space: pre-line;"></p>
-            <button onclick="closeInfoModal()" style="margin-top:15px; background:#ffd700; color:#000; border:none; padding:8px 15px; font-weight:bold; border-radius:6px; width:100%; cursor:pointer; font-size:13px;">Close</button>
+    <div class="sticky-top-section">
+        <div class="header-top-banner">
+            <div class="banner-title">CΛNVΛS™</div>
+            <div class="banner-subtitle" style="color: var(--gold-light); font-size: 0.72em; margin-bottom: 1px;">2D Result</div>
+            <div class="banner-subtitle" style="font-size: 0.5em;">Kohinoor Enterprises &bull; Amusement</div>
         </div>
-    </div>
 
-    <div id="user-view">
-        <div class="header-panel">
-            <div class="canvas-banner">
-                <div class="canvas-title">CΛNVΛS™</div>
-                <div class="canvas-skill">3D RESULT</div>
-                <div class="canvas-company">KOHINOOR ENTERPRISES &bull; AMUSEMENT</div>
-            </div>
+        <div class="canvas-premium">
+          <div class="canvas-track">
+            <span>✦ WELCOME TO CΛNVΛS™ ✦</span>
+            <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
+            <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
+            <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
+            <span>◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
+            <span>♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
+            <span>🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
+            <span>✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
 
-            <!-- SEAMLESS DUAL-TRACK MARQUEE -->
-            <div class="scrolling-banner-outer">
-                <div class="scrolling-banner-container">
-                    <div class="scrolling-track">
-                        <span class="marquee-text-item">✦ WELCOME TO CΛNVΛS™ ✦</span>
-                        <span class="marquee-text-item">♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
-                        <span class="marquee-text-item">◆ SKILL GAME & ENTERTAINMENT ◆</span>
-                        <span class="marquee-text-item">⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
-                        <span class="marquee-text-item">◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
-                        <span class="marquee-text-item">♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
-                        <span class="marquee-text-item">🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
-                        <span class="marquee-text-item">✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
-                    </div>
-                    <div class="scrolling-track" aria-hidden="true">
-                        <span class="marquee-text-item">✦ WELCOME TO CΛNVΛS™ ✦</span>
-                        <span class="marquee-text-item">♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
-                        <span class="marquee-text-item">◆ SKILL GAME & ENTERTAINMENT ◆</span>
-                        <span class="marquee-text-item">⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
-                        <span class="marquee-text-item">◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
-                        <span class="marquee-text-item">♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
-                        <span class="marquee-text-item">🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
-                        <span class="marquee-text-item">✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
-                    </div>
+            <span>✦ WELCOME TO CΛNVΛS™ ✦</span>
+            <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
+            <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
+            <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
+            <span>◉ LIVE UPDATES • REAL-TIME INFORMATION ◉</span>
+            <span>♔ PREMIUM EXPERIENCE • PROFESSIONAL IDENTITY ♔</span>
+            <span>🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
+            <span>✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
+          </div>
+        </div>
+
+        <div class="next-draw-container">
+            <div class="next-draw-label">NEXT DRAW</div>
+            <div class="next-draw-timer"><span id="timer">00h 00m 00s</span></div>
+        </div>
+
+        <div class="filters-bar">
+            <div class="filter-item">
+                <div class="filter-group-label">Date</div>
+                <div class="date-picker-wrapper">
+                    <input type="date" id="dateFilterInput" class="date-picker-wrapper" style="border:none;background:transparent;width:100%;outline:none;" onchange="onDateChanged()">
                 </div>
             </div>
-
-            <div id="live-clock" class="clock">00:00:00</div>
-            
-            <div class="slot-display">
-                <div class="slot-box">⏳ CURRENT SLOT<span id="current-slot-view">--:--</span></div>
-                <div class="slot-box">⚡ NEXT SLOT<span id="next-slot-view">--:--</span></div>
+            <div class="filter-item">
+                <div class="filter-group-label">Series</div>
+                <select id="seriesDropdown" class="series-select" onchange="switchSeries(this.value)">
+                    <option value="all">ALL</option>
+                    <option value="0">00 - 09</option>
+                    <option value="10">10 - 19</option>
+                    <option value="20">20 - 29</option>
+                    <option value="30">30 - 39</option>
+                    <option value="40">40 - 49</option>
+                    <option value="50">50 - 59</option>
+                    <option value="60">60 - 69</option>
+                    <option value="70">70 - 79</option>
+                    <option value="80">80 - 89</option>
+                    <option value="90">90 - 99</option>
+                </select>
             </div>
         </div>
 
-        <div class="date-picker-bar" onclick="document.getElementById('resultDateSelect').showPicker?.() || document.getElementById('resultDateSelect').click();">
-            <label for="resultDateSelect">📅 Select Date:</label>
-            <input type="date" id="resultDateSelect" onchange="onDateChanged()">
+        <div class="completed-bar">
+            <div id="liveIndicatorBox" class="live-indicator"><span class="live-dot"></span> LIVE</div>
+            <div id="drawsCounterText">Completed: 0 Draws</div>
         </div>
+    </div>
 
-        <div class="table-container">
-            <table>
-                <thead><tr><th>TIME</th><th>A</th><th>B</th><th>C</th></tr></thead>
-                <tbody id="res-list"></tbody>
-            </table>
-        </div>
-
-        <div class="footer-nav-section">
-            <div class="footer-links-container">
-                <a onclick="showInfo('about')">About Us</a>
-                <span class="footer-divider">|</span>
-                <a onclick="showInfo('rules')">Game Rules</a>
-                <span class="footer-divider">|</span>
-                <a onclick="showInfo('support')">Support</a>
-                <span class="footer-divider">|</span>
-                <a onclick="showInfo('privacy')">Privacy Policy</a>
-                <span class="footer-divider">|</span>
-                <a onclick="showInfo('terms')">Terms & Conditions</a>
+    <div class="main-scroll-viewport" id="scrollViewport">
+        <div id="todayMainSection">
+            <div id="today-container">
+                <div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>
             </div>
-            <div class="copyright-text">
-                © 2026 CΛNVΛS™ • All Rights Reserved
+        </div>
+
+        <footer class="site-footer">
+            <div class="footer-links">
+                <a onclick="openModal('aboutModal')">About Us</a>
+                <a onclick="openModal('rulesModal')">Game Rules</a>
+                <a onclick="openModal('supportModal')">Support</a>
+                <a onclick="openModal('privacyModal')">Privacy Policy</a>
+                <a onclick="openModal('termsModal')">Terms & Conditions</a>
+            </div>
+            &copy; 2026 CΛNVΛS™ &bull; All Rights Reserved
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div id="adminPanelModal" class="modal-overlay" onclick="outsideClose(event, 'adminPanelModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">⚙ ADMIN PANEL</span>
+                <button class="modal-close" onclick="closeModal('adminPanelModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Series:</p>
+                <select id="adminSeriesSelect" class="admin-input" onchange="loadAdminSeriesData()">
+                    <option value="all">Global (All)</option>
+                    <option value="0">00 - 09</option><option value="10">10 - 19</option><option value="20">20 - 29</option>
+                    <option value="30">30 - 39</option><option value="40">40 - 49</option><option value="50">50 - 59</option>
+                    <option value="60">60 - 69</option><option value="70">70 - 79</option><option value="80">80 - 89</option><option value="90">90 - 99</option>
+                </select>
+                <p>Fix Number:</p>
+                <input type="text" id="adminFixInput" class="admin-input">
+                <p>Block Numbers:</p>
+                <input type="text" id="adminBlockInput" class="admin-input">
+                <button class="admin-btn" style="background:var(--gold-primary); color:#121212; margin-bottom:10px;" onclick="saveAdminSettings()">SAVE</button>
+                <p>Manual Time:</p>
+                <select id="adminManualTimeSelect" class="admin-input"></select>
+                <button class="admin-btn" style="background:#27ae60; color:#fff; margin-bottom:10px;" onclick="adminManualGenerate()">GENERATE</button>
+                <p>Delete Time:</p>
+                <select id="adminDeleteTimeSelect" class="admin-input"></select>
+                <button class="admin-btn" style="background:var(--accent-red); color:#fff;" onclick="adminDeleteResult()">DELETE</button>
             </div>
         </div>
     </div>
 
-    <div id="secret-trigger" onclick="handleCornerTap()"></div>
-
-    <div id="admin-panel">
-        <div class="status-bar" id="sys-msg">● AUTOMATIC BG GENERATOR RUNNING (9:00 AM - 10:00 PM)</div>
-        <div id="countdown" style="font-size:16px; color:#ffeb3b; margin:2px; font-family:monospace; font-weight:900;">00:00</div>
-
-        <select id="drawTime" style="width:100%; padding:4px; background:#050505; color:#fff; border:1px solid #333; border-radius:4px; font-size:10px; font-weight:bold;"></select>
-        <button class="admin-btn" onclick="arm()">FORCE OVERRIDE NEXT</button>
-        
-        <div style="margin-top:3px; background:rgba(5,5,5,0.8); padding:3px; border-radius:4px; border:1px solid rgba(255,255,255,0.08);">
-            <p style="font-size:6.5px; color:#777; margin-bottom:2px; font-weight:800; letter-spacing:0.5px;">SMART JUDGMENT AUTO VALUES (BALANCED & FAIR)</p>
-            <input type="number" id="boxA" class="num-input" value="" onfocus="manual=true">
-            <input type="number" id="boxB" class="num-input" value="" onfocus="manual=true">
-            <input type="number" id="boxC" class="num-input" value="" onfocus="manual=true">
-        </div>
-
-        <div class="block-control-box">
-            <h4>Missed / Past Slot Manager</h4>
-            <div style="margin-bottom:2px;">
-                <select id="missedSlotTime" style="width:100%; padding:3px; background:#050505; color:#fff; border:1px solid #333; border-radius:3px; font-size:9.5px; font-weight:bold;"></select>
-            </div>
-            <div style="display:flex; gap:3px; margin-bottom:2px;">
-                <input type="number" id="missedA" class="num-input" style="width:33%; font-size:12px; padding:2px;" placeholder="A" value="">
-                <input type="number" id="missedB" class="num-input" style="width:33%; font-size:12px; padding:2px;" placeholder="B" value="">
-                <input type="number" id="missedC" class="num-input" style="width:33%; font-size:12px; padding:2px;" placeholder="C" value="">
-            </div>
-            <button class="admin-btn" style="margin-top:0; background:#ff5722; color:#fff; padding:4px; font-size:9.5px;" onclick="updateMissedSlot()">UPDATE MISSED SLOT</button>
-        </div>
-
-        <!-- BLOCK FOR ALL (A, B & C) -->
-        <div class="block-control-box" style="border-color: #ffd700;">
-            <h4 style="color: #ffd700;">Block Number for ALL (A, B & C)</h4>
-            <div class="block-input-row">
-                <input type="text" id="blockNumInputALL" placeholder="Block for ALL columns" maxlength="3">
-                <button onclick="addBlockedNumber('ALL')">Block ALL</button>
-            </div>
-            <div class="blocked-tags-container" id="blockedTagsListALL"></div>
-        </div>
-
-        <!-- SEPARATE COLUMN BLOCK FILTERS -->
-        <div class="block-control-box">
-            <h4>Block Number for COLUMN A Only</h4>
-            <div class="block-input-row">
-                <input type="text" id="blockNumInputA" placeholder="Block for A" maxlength="3">
-                <button onclick="addBlockedNumber('A')">Block A</button>
-            </div>
-            <div class="blocked-tags-container" id="blockedTagsListA"></div>
-        </div>
-
-        <div class="block-control-box">
-            <h4>Block Number for COLUMN B Only</h4>
-            <div class="block-input-row">
-                <input type="text" id="blockNumInputB" placeholder="Block for B" maxlength="3">
-                <button onclick="addBlockedNumber('B')">Block B</button>
-            </div>
-            <div class="blocked-tags-container" id="blockedTagsListB"></div>
-        </div>
-
-        <div class="block-control-box">
-            <h4>Block Number for COLUMN C Only</h4>
-            <div class="block-input-row">
-                <input type="text" id="blockNumInputC" placeholder="Block for C" maxlength="3">
-                <button onclick="addBlockedNumber('C')">Block C</button>
-            </div>
-            <div class="blocked-tags-container" id="blockedTagsListC"></div>
-        </div>
-
-        <button class="admin-btn" style="background:#222; color:#fff; border:1px solid #444; padding:4px; font-size:9.5px; margin-top:4px;" onclick="exitAdmin()">OFF / EXIT</button>
-    </div>
+    <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">About Us</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div><div class="modal-body"><p><strong>CΛNVΛS™</strong> एक प्रीमियम स्किल गेमिंग और एंटरटेनमेंट प्लेटफॉर्म है।</p></div></div></div>
+    <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Rules</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div><div class="modal-body"><p>सभी ऑटोमेटेड ड्रॉ सुबह 09:00 AM से रात 10:00 PM के बीच होते हैं।</p></div></div></div>
+    <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Support</span><button class="modal-close" onclick="closeModal('supportModal')">&times;</button></div><div class="modal-body"><p>सपोर्ट डेस्क से संपर्क करें।</p></div></div></div>
+    <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Privacy</span><button class="modal-close" onclick="closeModal('privacyModal')">&times;</button></div><div class="modal-body"><p>आपकी गोपनीयता सुरक्षित है।</p></div></div></div>
+    <div id="termsModal" class="modal-overlay" onclick="outsideClose(event, 'termsModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Terms</span><button class="modal-close" onclick="closeModal('termsModal')">&times;</button></div><div class="modal-body"><p>नियम व शर्तें लागू।</p></div></div></div>
 
     <script>
-        const firebaseConfig = { databaseURL: "https://canvas-live-result-default-rtdb.firebaseio.com" };
-        firebase.initializeApp(firebaseConfig);
-        
-        try { firebase.database().enablePersistence().catch(() => {}); } catch(e) {}
-        firebase.database().goOnline();
-        const db = firebase.database();
-
-        const START_MINUTES = 9 * 60;   // 9:00 AM (540 mins)
-        const END_MINUTES = 22 * 60;    // 10:00 PM (1320 mins)
-
-        function getISTTimeData() {
-            const now = new Date();
-            const formatter = new Intl.DateTimeFormat('en-US', {
-                timeZone: 'Asia/Kolkata',
-                year: 'numeric',
-                month: '2-digit',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false
-            });
-            const parts = formatter.formatToParts(now);
-            const map = {};
-            parts.forEach(p => { map[p.type] = p.value; });
-            
-            let hour = parseInt(map.hour, 10);
-            if (hour === 24) hour = 0;
-            const minute = parseInt(map.minute, 10);
-            const second = parseInt(map.second, 10);
-            
-            return {
-                dateStr: `${map.year}-${map.month}-${map.day}`,
-                hour: hour,
-                minute: minute,
-                second: second,
-                totalMinutes: hour * 60 + minute,
-                clockStr: now.toLocaleTimeString('en-US', { hour12: true, timeZone: 'Asia/Kolkata' })
-            };
-        }
-
-        function slotToMinutes(slotTimeStr) {
-            let [t, ampm] = slotTimeStr.split(' ');
-            let [h, m] = t.split(':').map(Number);
-            if (ampm === 'PM' && h < 12) h += 12;
-            if (ampm === 'AM' && h === 12) h = 0;
-            return h * 60 + m;
-        }
-
-        let isKeepAwakeOn = false;
-        let wakeLock = null;
-        let activityInterval = null;
-
-        async function startKeepAwake() {
-            if ('wakeLock' in navigator) {
-                try { wakeLock = await navigator.wakeLock.request('screen'); } catch (err) {}
-            }
-            let audio = document.getElementById('keepAwakeAudio');
-            audio.volume = 0.01;
-            audio.play().catch(() => {});
-
-            if (!activityInterval) {
-                activityInterval = setInterval(() => {
-                    let sim = document.getElementById('activity-simulator');
-                    if (sim) sim.innerText = (parseInt(sim.innerText) || 0) + 1;
-                    window.dispatchEvent(new Event('mousemove'));
-                }, 25000);
-            }
-            isKeepAwakeOn = true;
-        }
-
-        function stopKeepAwake() {
-            if (wakeLock !== null) { wakeLock.release().then(() => { wakeLock = null; }); }
-            let audio = document.getElementById('keepAwakeAudio');
-            audio.pause();
-            if (activityInterval) { clearInterval(activityInterval); activityInterval = null; }
-            isKeepAwakeOn = false;
-        }
-
         let tapCount = 0, tapTimer = null;
-        function handleCornerTap() {
+        document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
             tapCount++;
             clearTimeout(tapTimer);
-            if (tapCount >= 8) {
+            if (tapCount >= 10) {
                 tapCount = 0;
-                let enteredPin = prompt("Enter Admin PIN:");
-                if(enteredPin === "24081996") {
-                    document.getElementById('admin-panel').style.display='block';
-                    renderAllBlockedUI();
-                    startKeepAwake(); 
-                } else if(enteredPin !== null) {
-                    alert("Wrong Password!");
+                let pwd = prompt("Password:");
+                if (pwd === "24081996") openAdminPanel();
+            } else {
+                tapTimer = setTimeout(() => { tapCount = 0; }, 2000);
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            let dateInput = document.getElementById('dateFilterInput');
+            dateInput.value = todayStr;
+            dateInput.max = todayStr;
+            
+            let minDateObj = new Date();
+            minDateObj.setDate(minDateObj.getDate() - 30);
+            dateInput.min = minDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        });
+
+        function populateTimeDropdowns() {
+            let optionsHtml = "";
+            for (let h = 9; h <= 22; h++) {
+                for (let m = 0; m < 60; m += 15) {
+                    if (h === 22 && m > 0) break;
+                    let d = new Date(); d.setHours(h, m, 0);
+                    let timeLabel = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                    optionsHtml += `<option value="${timeLabel}">${timeLabel}</option>`;
                 }
+            }
+            document.getElementById('adminManualTimeSelect').innerHTML = optionsHtml;
+            document.getElementById('adminDeleteTimeSelect').innerHTML = '<option value="">Select Time</option>' + optionsHtml;
+        }
+
+        function openAdminPanel() { openModal('adminPanelModal'); loadAdminSeriesData(); populateTimeDropdowns(); }
+        function loadAdminSeriesData() {
+            let sel = document.getElementById('adminSeriesSelect').value;
+            if (globalSettingsData && globalSettingsData[sel]) {
+                document.getElementById('adminFixInput').value = globalSettingsData[sel].fix || '';
+                document.getElementById('adminBlockInput').value = globalSettingsData[sel].bExact || '';
             } else {
-                tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+                document.getElementById('adminFixInput').value = '';
+                document.getElementById('adminBlockInput').value = '';
             }
         }
 
-        function exitAdmin() {
-            stopKeepAwake(); 
-            document.getElementById('admin-panel').style.display='none';
+        function saveAdminSettings() {
+            let sel = document.getElementById('adminSeriesSelect').value;
+            firebase.database().ref('settings/' + sel).set({
+                fix: document.getElementById('adminFixInput').value,
+                bExact: document.getElementById('adminBlockInput').value
+            }).then(() => alert('Saved!')).catch(e => alert(e.message));
         }
 
-        function showInfo(type) {
-            let title = "", text = "";
-            switch(type) {
-                case 'about': title = "About Us"; text = "CΛNVΛS™ is managed by KOHINOOR ENTERPRISES. We provide a fast-result, transparent, and secure digital entertainment platform."; break;
-                case 'rules': title = "Game Rules"; text = "1. This platform is strictly for fun and entertainment purposes only (18+).\n2. Results are generated and updated strictly according to scheduled time slots (9:00 AM to 10:00 PM).\n3. Follow all local regulations regarding platform usage."; break;
-                case 'support': title = "Support"; text = "Need assistance? Reach out to our 24/7 helpdesk through our authorized communication channels or contact your respective desk administrator."; break;
-                case 'privacy': title = "Privacy Policy"; text = "We value your privacy. All user interactions and generated data within your local sessions are stored securely. We do not share your personal information with third parties."; break;
-                case 'terms': title = "Terms & Conditions"; text = "By accessing CΛNVΛS™, you agree to comply with our terms of service. KOHINOOR ENTERPRISES holds all rights to modify or update platform features and schedules without prior notice."; break;
+        function adminManualGenerate() {
+            let t = document.getElementById('adminManualTimeSelect').value;
+            if (t) generateAndSave(t);
+        }
+
+        function adminDeleteResult() {
+            let t = document.getElementById('adminDeleteTimeSelect').value;
+            if (!t || !confirm("Delete " + t + "?")) return;
+            let [tp, mod] = t.split(' ');
+            let [h, m] = tp.split(':').map(Number);
+            if (mod === 'PM' && h < 12) h += 12;
+            if (mod === 'AM' && h === 12) h = 0;
+            let now = getISTDate(); now.setHours(h, m, 0, 0);
+            let key = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_') + "_" + String(now.getHours()).padStart(2, '0') + "_" + String(now.getMinutes()).padStart(2, '0');
+            firebase.database().ref('resultsData/blocks/' + key).remove().then(() => alert('Deleted!'));
+        }
+
+        let serverTimeOffset = 0;
+        let globalDatabaseCache = {};
+        function getISTDate() { return new Date(Date.now() + serverTimeOffset); }
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB177VZR1JOVCXKM2hW19Brbhn6Ozv5SpA",
+            authDomain: "canvas2d-result-f4d7d.firebaseapp.com",
+            databaseURL: "https://canvas2d-result-f4d7d-default-rtdb.firebaseio.com",
+            projectId: "canvas2d-result-f4d7d",
+            storageBucket: "canvas2d-result-f4d7d.firebasestorage.app",
+            messagingSenderId: "848611628724",
+            appId: "1:848611628724:web:15929f30ce2c6118a469e1",
+            measurementId: "G-RVXDKT2FVG"
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            firebase.database().ref(".info/serverTimeOffset").on("value", s => { serverTimeOffset = s.val() || 0; });
+            setTimeout(() => { initApp(); }, 50);
+        });
+
+        let currentSeriesFilter = 'all';
+        const allSeriesBases = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+        let globalSettingsData = {};
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function outsideClose(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
+
+        function formatCellNumber(val) {
+            let clean = String(val).trim();
+            if (clean.length === 4) {
+                let p1 = clean.slice(0, 2);
+                let p2 = clean.slice(2, 4);
+                if (p2[0] === p2[1]) {
+                    return `${p1}<span class="red-pair">${p2}</span>`;
+                }
             }
-            document.getElementById('info-title').innerText = title;
-            document.getElementById('info-content').innerText = text;
-            document.getElementById('info-modal').style.display = 'flex';
+            return clean;
         }
 
-        function closeInfoModal() { document.getElementById('info-modal').style.display = 'none'; }
-
-        let manual = false;
-        let blockedALL = [];
-        let blockedA = [];
-        let blockedB = [];
-        let blockedC = [];
-        let recentGeneratedNumbers = [];
-        let generatingSlots = {};
-
-        db.ref('blocked_numbers_ALL').on('value', (snapshot) => {
-            const data = snapshot.val();
-            blockedALL = data ? Object.keys(data) : [];
-            renderBlockedUI('ALL');
-        });
-
-        db.ref('blocked_numbers_A').on('value', (snapshot) => {
-            const data = snapshot.val();
-            blockedA = data ? Object.keys(data) : [];
-            renderBlockedUI('A');
-        });
-
-        db.ref('blocked_numbers_B').on('value', (snapshot) => {
-            const data = snapshot.val();
-            blockedB = data ? Object.keys(data) : [];
-            renderBlockedUI('B');
-        });
-
-        db.ref('blocked_numbers_C').on('value', (snapshot) => {
-            const data = snapshot.val();
-            blockedC = data ? Object.keys(data) : [];
-            renderBlockedUI('C');
-        });
-
-        function setupDateLimits() {
-            const ist = getISTTimeData();
-            const maxStr = ist.dateStr;
-            const [y, m, d] = maxStr.split('-').map(Number);
-            const pastDate = new Date(Date.UTC(y, m - 1, d - 15));
-            const minStr = pastDate.toISOString().split('T')[0];
-
-            const dateInput = document.getElementById('resultDateSelect');
-            dateInput.max = maxStr;
-            dateInput.min = minStr;
-            dateInput.value = maxStr;
-        }
-
-        function cleanOldResultsFromFirebase() {
-            db.ref('results').once('value', snapshot => {
-                const data = snapshot.val();
-                if (!data) return;
-
-                const ist = getISTTimeData();
-                const [y, m, d] = ist.dateStr.split('-').map(Number);
-                const cutoffUTC = Date.UTC(y, m - 1, d - 15);
-
-                Object.keys(data).forEach(dateKey => {
-                    const dateParts = dateKey.split('-');
-                    if (dateParts.length === 3) {
-                        const recUTC = Date.UTC(parseInt(dateParts[0], 10), parseInt(dateParts[1], 10) - 1, parseInt(dateParts[2], 10));
-                        if (recUTC < cutoffUTC) {
-                            db.ref('results/' + dateKey).remove().catch(() => {});
-                            localStorage.removeItem('canvas_cache_' + dateKey);
-                        }
-                    }
-                });
-            });
-        }
-
-        function getPermutations(numStr) {
-            let clean = numStr.trim(), results = new Set();
-            if (clean.length === 1) {
-                results.add(clean);
-            } else if (clean.length === 2) {
-                results.add(clean); 
-                results.add(clean.split('').reverse().join('')); 
-            } else {
-                let arr = clean.split('');
-                function permute(arr, m = []) {
-                    if (arr.length === 0) { 
-                        results.add(m.join('')); 
+        function switchSeries(series) {
+            currentSeriesFilter = series;
+            let cont = document.getElementById('todayMainSection');
+            requestAnimationFrame(() => {
+                cont.querySelectorAll('.result-block').forEach(blk => {
+                    let rows = blk.querySelectorAll('.row-grid');
+                    if (series === 'all') {
+                        rows.forEach(r => r.style.setProperty('display', 'grid', 'important'));
+                        blk.style.setProperty('display', 'block', 'important');
                     } else {
-                        for (let i = 0; i < arr.length; i++) {
-                            let curr = arr.slice();
-                            let next = curr.splice(i, 1);
-                            permute(curr, m.concat(next));
-                        }
+                        let matchBase = parseInt(series, 10);
+                        let blockHasMatch = false;
+                        rows.forEach((row, idx) => {
+                            if (idx * 10 === matchBase) {
+                                row.style.setProperty('display', 'grid', 'important');
+                                blockHasMatch = true;
+                            } else {
+                                row.style.setProperty('display', 'none', 'important');
+                            }
+                        });
+                        blk.style.setProperty('display', blockHasMatch ? 'block' : 'none', 'important');
                     }
-                }
-                permute(arr);
-            }
-            return Array.from(results);
-        }
-
-        function addBlockedNumber(target) {
-            let inputId = 'blockNumInput' + target;
-            let val = document.getElementById(inputId).value.trim();
-            if (val !== "") {
-                let updates = {};
-                getPermutations(val).forEach(p => { updates[p] = true; });
-                db.ref('blocked_numbers_' + target).update(updates, (error) => {
-                    if (!error) document.getElementById(inputId).value = "";
-                    else alert("Failed: " + error.message);
                 });
-            }
-        }
-
-        function removeBlockedNumber(target, num) {
-            let permutations = getPermutations(num);
-            let updates = {};
-            permutations.forEach(p => { updates[p] = null; });
-            db.ref('blocked_numbers_' + target).update(updates);
-        }
-
-        function renderBlockedUI(target) {
-            let container = document.getElementById('blockedTagsList' + target);
-            if(!container) return;
-            container.innerHTML = "";
-            let list;
-            if (target === 'ALL') list = blockedALL;
-            else if (target === 'A') list = blockedA;
-            else if (target === 'B') list = blockedB;
-            else list = blockedC;
-
-            if(list.length === 0) {
-                container.innerHTML = "<span style='color:#555; font-size:9px;'>No numbers blocked.</span>";
-                return;
-            }
-            let uniqueBlocked = [...new Set(list)];
-            uniqueBlocked.forEach(num => {
-                container.innerHTML += `<div class='blocked-tag'>${num} <span onclick="removeBlockedNumber('${target}', '${num}')">&times;</span></div>`;
             });
         }
 
-        function renderAllBlockedUI() {
-            renderBlockedUI('ALL');
-            renderBlockedUI('A');
-            renderBlockedUI('B');
-            renderBlockedUI('C');
-        }
+        function onDateChanged() {
+            let selectedDateVal = document.getElementById('dateFilterInput').value;
+            let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-        function updateSlotInfo() {
-            const sel = document.getElementById('drawTime');
-            const ist = getISTTimeData();
+            if (selectedDateVal && selectedDateVal !== todayStr) {
+                document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
+                document.getElementById('drawsCounterText').innerText = "Completed: ...";
 
-            if (ist.totalMinutes < START_MINUTES) {
-                document.getElementById('current-slot-view').innerText = "Opens 9:00 AM";
-                document.getElementById('next-slot-view').innerText = "9:00 AM";
-                return;
-            }
+                let parts = selectedDateVal.split('-');
+                let targetYearNum = parts[0];
+                let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                let targetDay = parseInt(parts[2], 10);
+                let targetMonthShort = dObj.toLocaleString('en-GB', { month: 'short' });
 
-            if (ist.totalMinutes > END_MINUTES) {
-                document.getElementById('current-slot-view').innerText = "Market Closed";
-                document.getElementById('next-slot-view').innerText = "Market Closed";
-                return;
-            }
-
-            let matchedIndex = 0;
-            for (let i = 0; i < sel.options.length; i++) {
-                let slotMin = slotToMinutes(sel.options[i].text);
-                if (ist.totalMinutes >= slotMin) { 
-                    matchedIndex = i; 
-                } else { 
-                    break; 
-                }
-            }
-            
-            let currentText = sel.options[matchedIndex] ? sel.options[matchedIndex].text : "--:--";
-            let nextText = (matchedIndex < sel.options.length - 1 && sel.options[matchedIndex + 1]) ? sel.options[matchedIndex + 1].text : "Completed";
-            
-            document.getElementById('current-slot-view').innerText = currentText;
-            document.getElementById('next-slot-view').innerText = nextText;
-        }
-
-        function updateMissedSlot() {
-            let slotTime = document.getElementById('missedSlotTime').value;
-            let valA = document.getElementById('missedA').value.trim();
-            let valB = document.getElementById('missedB').value.trim();
-            let valC = document.getElementById('missedC').value.trim();
-
-            if(!slotTime || !valA || !valB || !valC) {
-                alert("Please fill slot time and all A, B, C values!");
-                return;
-            }
-
-            const selectedDate = document.getElementById('resultDateSelect').value;
-            db.ref('results/' + selectedDate + '/' + slotTime).set({
-                A: valA.padStart(3, '0'),
-                B: valB.padStart(3, '0'),
-                C: valC.padStart(3, '0')
-            }, (error) => {
-                if (error) alert("Failed: " + error.message);
-                else {
-                    alert("Slot successfully updated!");
-                    document.getElementById('missedA').value = "";
-                    document.getElementById('missedB').value = "";
-                    document.getElementById('missedC').value = "";
-                }
-            });
-        }
-
-        function checkBlockMatch(numStr, list) {
-            return list.some(b => {
-                if (numStr === b) return true;
-                if (b.length === 2) {
-                    let d1 = b[0], d2 = b[1];
-                    if (numStr.startsWith(b) || numStr.startsWith(d2 + d1)) return true;
-                    if (numStr.endsWith(b) || numStr.endsWith(d2 + d1)) return true;
-                    if ((numStr[0] === d1 && numStr[2] === d2) || (numStr[0] === d2 && numStr[2] === d1)) return true;
-                }
-                return false;
-            });
-        }
-
-        function isNumberBlockedForCol(numStr, col) {
-            if (checkBlockMatch(numStr, blockedALL)) return true;
-            let colList = (col === 'A') ? blockedA : (col === 'B' ? blockedB : blockedC);
-            return checkBlockMatch(numStr, colList);
-        }
-
-        function generateBalancedNumberForCol(col) {
-            let numStr, attempts = 0;
-            do {
-                let randProfile = Math.random();
-                let randNum;
-                if (randProfile < 0.3) randNum = Math.floor(Math.random() * 700) + 150;
-                else if (randProfile < 0.6) randNum = Math.floor(Math.random() * 500);
-                else randNum = Math.floor(Math.random() * 1000);
-
-                numStr = String(randNum).padStart(3, '0');
-                attempts++;
+                let dateKeyPrefix = `${String(targetDay).padStart(2, '0')}_${targetMonthShort}_${targetYearNum}`;
                 
-                if (!isNumberBlockedForCol(numStr, col) && !recentGeneratedNumbers.includes(numStr)) break;
-                if(attempts > 300) break;
-            } while (true);
-
-            recentGeneratedNumbers.push(numStr);
-            if (recentGeneratedNumbers.length > 15) recentGeneratedNumbers.shift();
-            return numStr;
+                firebase.database().ref('resultsData/blocks').orderByKey().startAt(dateKeyPrefix).endAt(dateKeyPrefix + "\uf8ff").once('value', snapshot => {
+                    let fetchedData = snapshot.exists() ? snapshot.val() : {};
+                    processSnapshotData(fetchedData);
+                });
+            } else {
+                processSnapshotData(globalDatabaseCache);
+            }
         }
 
-        function checkAndAutoGenerateResult() {
-            const ist = getISTTimeData();
+        function getSeededIndex(seedString, maxLimit) {
+            let hash = 0;
+            for (let i = 0; i < seedString.length; i++) {
+                hash = (hash << 5) - hash + seedString.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash) % maxLimit;
+        }
+
+        let cleanupDone = false;
+        function cleanOldFirebaseData() {
+            if (cleanupDone) return;
+            cleanupDone = true;
+            let cutoffTime = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            let dbRef = firebase.database().ref('resultsData/blocks');
             
-            if (ist.totalMinutes < START_MINUTES || ist.totalMinutes > END_MINUTES) return;
+            dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
+                if (snap.exists()) {
+                    let updates = {};
+                    snap.forEach(child => {
+                        updates[child.key] = null;
+                    });
+                    dbRef.update(updates);
+                }
+            });
+        }
 
-            const todayStr = ist.dateStr;
-            const sel = document.getElementById('drawTime');
-            
-            for (let i = 0; i < sel.options.length; i++) {
-                let slotTimeStr = sel.options[i].value;
-                let targetSlotMinutes = slotToMinutes(slotTimeStr);
+        function generateAndSave(customTime = null) {
+            firebase.database().ref('settings').once('value').then(snap => {
+                let sObj = snap.val() || {};
+                
+                let getCfg = (seriesKey) => {
+                    let seriesConfig = sObj[seriesKey] || {};
+                    let globalConfig = sObj['all'] || {};
+                    let fixVal = (seriesConfig.fix !== undefined && seriesConfig.fix !== "") ? String(seriesConfig.fix).trim() : (globalConfig.fix ? String(globalConfig.fix).trim() : "");
+                    let bList = (seriesConfig.bExact ? String(seriesConfig.bExact).split(/[\s,]+/) : []).concat(globalConfig.bExact ? String(globalConfig.bExact).split(/[\s,]+/) : []);
+                    return { fix: fixVal, bExact: bList.map(x => x.trim()).filter(x => x.length > 0) };
+                };
 
-                if (targetSlotMinutes >= START_MINUTES && targetSlotMinutes <= END_MINUTES && ist.totalMinutes >= targetSlotMinutes) {
-                    const lockKey = todayStr + '_' + slotTimeStr;
-                    if (generatingSlots[lockKey]) continue;
+                let now = getISTDate(), timeString;
+                if (customTime) {
+                    let [tp, mod] = customTime.split(' ');
+                    let [h, m] = tp.split(':').map(Number);
+                    if (mod === 'PM' && h < 12) h += 12;
+                    if (mod === 'AM' && h === 12) h = 0;
+                    now.setHours(h, Math.floor(m / 15) * 15, 0);
+                    timeString = customTime;
+                } else {
+                    let h = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(now), 10);
+                    let m = Math.floor(parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(now), 10) / 15) * 15;
+                    now.setHours(h, m, 0);
+                    timeString = now.toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: true });
+                }
 
-                    db.ref('results/' + todayStr + '/' + slotTimeStr).once('value', snapshot => {
-                        if (!snapshot.exists() && !generatingSlots[lockKey]) {
-                            generatingSlots[lockKey] = true;
+                let dateKey = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_');
+                let timeKey = `${dateKey}_${String(now.getHours()).padStart(2, '0')}_${String(now.getMinutes()).padStart(2, '0')}`;
 
-                            let genA = (manual && document.getElementById('boxA').value) ? document.getElementById('boxA').value.padStart(3,'0') : generateBalancedNumberForCol('A');
-                            let genB = (manual && document.getElementById('boxB').value) ? document.getElementById('boxB').value.padStart(3,'0') : generateBalancedNumberForCol('B');
-                            let genC = (manual && document.getElementById('boxC').value) ? document.getElementById('boxC').value.padStart(3,'0') : generateBalancedNumberForCol('C');
+                let blockRef = firebase.database().ref('resultsData/blocks/' + timeKey);
+                
+                blockRef.once('value').then(existingSnap => {
+                    if (existingSnap.exists()) return;
 
-                            db.ref('results/' + todayStr + '/' + slotTimeStr).set({
-                                A: genA,
-                                B: genB,
-                                C: genC
-                            }).finally(() => {
-                                delete generatingSlots[lockKey];
-                            });
-                            manual = false;
+                    let newBlock = `<div class="result-block"><div class="time-header">${timeString}</div><div class="chart-table">`;
+                    
+                    allSeriesBases.forEach(baseVal => {
+                        let cfg = getCfg(String(baseVal));
+                        let fixStr = cfg.fix;
+                        let blocks = cfg.bExact;
+                        
+                        newBlock += `<div class="row-grid">`;
+                        for(let i=0; i<10; i++) {
+                            let prefix = String(baseVal + i).padStart(2, '0'), val;
+                            
+                            let matchedFix = null;
+                            if (fixStr) {
+                                let fixTokens = fixStr.split(/[\s,]+/);
+                                for (let t of fixTokens) {
+                                    let cleanT = t.replace(/[^0-9]/g, '');
+                                    if (cleanT.length === 2 && cleanT === prefix) {
+                                        matchedFix = prefix + "20";
+                                        break;
+                                    } else if (cleanT.length >= 4 && cleanT.startsWith(prefix)) {
+                                        matchedFix = cleanT.slice(0, 4);
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (matchedFix) {
+                                val = matchedFix;
+                            } else {
+                                let valid = [];
+                                for (let s = 0; s < 100; s++) {
+                                    let suf = String(s).padStart(2, '0'), full = prefix + suf;
+                                    if (!blocks.some(b => {
+                                        let clean = b.replace(/[^0-9]/g, '');
+                                        return clean.length >= 4 ? full === clean : suf === clean || full.slice(-2) === clean;
+                                    })) valid.push(suf);
+                                }
+                                if (valid.length === 0) valid = ["20", "55", "77"];
+                                
+                                let seedKey = timeKey + "_cell_" + baseVal + "_" + i + "_" + (i * 997 + baseVal * 31);
+                                let chosenIndex = getSeededIndex(seedKey, valid.length);
+                                val = prefix + valid[chosenIndex];
+                            }
+                            if (val.length < 4) val = val.padEnd(4, '0');
+                            
+                            let formattedHtml = formatCellNumber(val);
+                            newBlock += `<div class="cell" style="background:#fdfbf7 !important; color:#111111 !important; font-weight:800 !important;">${formattedHtml}</div>`;
+                        }
+                        newBlock += `</div>`;
+                    });
+                    newBlock += `</div></div>`;
+                    
+                    blockRef.set({ html: newBlock, timestamp: now.getTime() });
+                });
+            });
+        }
+
+        function processSnapshotData(blocksObj) {
+            let todayContainer = document.getElementById('today-container');
+            if (!blocksObj || typeof blocksObj !== 'object') blocksObj = {};
+
+            let selectedDateVal = document.getElementById('dateFilterInput').value; 
+            let targetDay, targetMonthShort, targetYearNum;
+
+            if (selectedDateVal) {
+                let parts = selectedDateVal.split('-');
+                targetYearNum = parts[0];
+                let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+                targetDay = parseInt(parts[2], 10);
+                targetMonthShort = dObj.toLocaleString('en-GB', { month: 'short' });
+            } else {
+                let nDate = getISTDate();
+                targetDay = nDate.getDate();
+                targetMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
+                targetYearNum = String(nDate.getFullYear());
+            }
+
+            let keys = Object.keys(blocksObj).filter(k => {
+                let isMatchingDate = (k.startsWith(targetDay + "_") || k.startsWith(String(targetDay).padStart(2, '0') + "_")) &&
+                       k.includes(targetMonthShort) && k.includes(targetYearNum);
+                if (!isMatchingDate) return false;
+
+                let pa = k.split('_');
+                let h = parseInt(pa[pa.length - 2], 10);
+                let m = parseInt(pa[pa.length - 1], 10);
+                let totalMins = h * 60 + m;
+                return totalMins >= (9 * 60) && totalMins <= (22 * 60);
+            });
+
+            keys.sort((a,b) => {
+                let pa = a.split('_'), pb = b.split('_');
+                return ((parseInt(pb[pb.length-2],10)||0)*60 + (parseInt(pb[pb.length-1],10)||0)) - ((parseInt(pa[pa.length-2],10)||0)*60 + (parseInt(pa[pa.length-1],10)||0));
+            });
+
+            document.getElementById('drawsCounterText').innerText = `Completed: ${keys.length} Draws`;
+
+            let htmlContent = "";
+            keys.forEach((k) => {
+                let blockData = blocksObj[k];
+                let rawHtml = blockData?.html || blockData?.htmlBlock;
+                if (rawHtml) {
+                    let tmp = document.createElement('div'); tmp.innerHTML = rawHtml;
+                    let th = tmp.querySelector('.time-header');
+                    if (th) {
+                        th.innerHTML = th.innerText.replace('LIVE', '').replace(/[\s•]+/g, ' ').trim();
+                    }
+                    tmp.querySelectorAll('.cell').forEach(cell => {
+                        let numText = cell.innerText.trim();
+                        cell.style.setProperty('background', '#fdfbf7', 'important');
+                        cell.style.setProperty('color', '#111111', 'important');
+                        cell.style.setProperty('font-weight', '800', 'important');
+                        cell.innerHTML = formatCellNumber(numText);
+                    });
+                    htmlContent += tmp.innerHTML;
+                }
+            });
+
+            requestAnimationFrame(() => {
+                todayContainer.innerHTML = htmlContent || "<div style='text-align:center;color:#aaa;padding:20px;font-weight:900;'>No draws found...</div>";
+                switchSeries(currentSeriesFilter);
+            });
+        }
+
+        function initApp() {
+            const db = firebase.database();
+            db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
+
+            let nDate = new Date();
+            let todayDay = nDate.getDate();
+            let todayMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
+            let todayYearNum = String(nDate.getFullYear());
+            let todayKeyPrefix = `${String(todayDay).padStart(2, '0')}_${todayMonthShort}_${todayYearNum}`;
+
+            db.ref('resultsData/blocks').orderByKey().startAt(todayKeyPrefix).endAt(todayKeyPrefix + "\uf8ff")
+              .on('value', snapshot => {
+                  globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
+                  let selectedDateVal = document.getElementById('dateFilterInput').value;
+                  let todayStr = nDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+                  if (!selectedDateVal || selectedDateVal === todayStr) {
+                      processSnapshotData(globalDatabaseCache);
+                  }
+                  cleanOldFirebaseData();
+              });
+
+            setInterval(() => {
+                let nowCheck = getISTDate();
+                let hCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
+                let mCheck = Math.floor(parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10) / 15) * 15;
+                let sCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', second: 'numeric' }).format(nowCheck), 10);
+                
+                let active = (hCheck > 9 || (hCheck === 9 && mCheck >= 0)) && (hCheck < 22 || (hCheck === 22 && mCheck <= 0));
+                if (active && sCheck === 0) {
+                    let dk = nowCheck.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_');
+                    let gk = `${dk}-${hCheck}-${mCheck}`;
+                    
+                    db.ref('lastGenerated').once('value', snap => {
+                        if (snap.val() !== gk) {
+                            db.ref('lastGenerated').set(gk).then(() => generateAndSave());
                         }
                     });
                 }
-            }
-        }
 
-        setInterval(() => {
-            const ist = getISTTimeData();
-            document.getElementById('live-clock').innerText = ist.clockStr;
-            updateSlotInfo();
-
-            if(!manual && document.getElementById('admin-panel').style.display === 'block'){
-                document.getElementById('boxA').value = generateBalancedNumberForCol('A');
-                document.getElementById('boxB').value = generateBalancedNumberForCol('B');
-                document.getElementById('boxC').value = generateBalancedNumberForCol('C');
-            }
-
-            checkAndAutoGenerateResult();
-            updateLiveIndicatorRealtime();
-        }, 1000);
-
-        setInterval(() => {
-            cleanOldResultsFromFirebase();
-        }, 3600000);
-
-        let cachedTableData = null;
-        let currentDbRef = null;
-
-        function renderTableData(data, dateStr) {
-            cachedTableData = { data, dateStr };
-            const ist = getISTTimeData();
-            const todayStr = ist.dateStr;
-            const list = document.getElementById('res-list');
-            
-            if (dateStr === todayStr && ist.totalMinutes < START_MINUTES) {
-                list.innerHTML = "<tr><td colspan='4' style='padding:40px;color:#777'>Market opens at 9:00 AM</td></tr>";
-                return;
-            }
-
-            list.innerHTML = "";
-            if(data) {
-                const keys = Object.keys(data)
-                    .filter(k => (k.includes('AM') || k.includes('PM')) && slotToMinutes(k) >= START_MINUTES && slotToMinutes(k) <= END_MINUTES)
-                    .sort((a,b) => slotToMinutes(a) - slotToMinutes(b));
+                let timer = document.getElementById('timer');
+                let currentSec = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', second: 'numeric' }).format(nowCheck), 10);
+                let currentMin = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10);
+                let currentHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
                 
-                if (keys.length === 0) {
-                    list.innerHTML = "<tr><td colspan='4' style='padding:40px;color:#555'>No records found for " + dateStr + "</td></tr>";
-                    return;
-                }
+                let isActiveNow = (currentHour >= 9 && currentHour < 22);
 
-                keys.forEach((t) => {
-                    const slotMin = slotToMinutes(t);
-                    const isLive = (dateStr === todayStr && ist.totalMinutes >= slotMin && ist.totalMinutes < slotMin + 15);
-                    
-                    let valA = data[t].A ? `A-${data[t].A}` : 'A---';
-                    let valB = data[t].B ? `B-${data[t].B}` : 'B---';
-                    let valC = data[t].C ? `C-${data[t].C}` : 'C---';
-                    
-                    list.innerHTML += `<tr data-slot-time="${t}">
-                        <td class='time-col'>${isLive ? '<span class="live-tag">● LIVE</span>' : ''}${t}</td>
-                        <td><div class='block-cell res-a'>${valA}</div></td>
-                        <td><div class='block-cell res-b'>${valB}</div></td>
-                        <td><div class='block-cell res-c'>${valC}</div></td>
-                    </tr>`;
-                });
-            } else { 
-                list.innerHTML = "<tr><td colspan='4' style='padding:40px;color:#555'>No records found for " + dateStr + "</td></tr>"; 
-            }
-        }
-
-        // Real-time dynamic live indicator updater without re-rendering whole table every second
-        function updateLiveIndicatorRealtime() {
-            if (!cachedTableData) return;
-            const ist = getISTTimeData();
-            const todayStr = ist.dateStr;
-            const selectedDate = document.getElementById('resultDateSelect').value;
-            
-            const rows = document.querySelectorAll('#res-list tr');
-            rows.forEach(row => {
-                const t = row.getAttribute('data-slot-time');
-                if (!t) return;
-                const slotMin = slotToMinutes(t);
-                const isLive = (selectedDate === todayStr && ist.totalMinutes >= slotMin && ist.totalMinutes < slotMin + 15);
-                
-                const timeCell = row.querySelector('.time-col');
-                if (timeCell) {
-                    const hasLiveTag = timeCell.querySelector('.live-tag');
-                    if (isLive && !hasLiveTag) {
-                        timeCell.innerHTML = `<span class="live-tag">● LIVE</span>` + t;
-                    } else if (!isLive && hasLiveTag) {
-                        timeCell.innerHTML = t;
+                let liveBox = document.getElementById('liveIndicatorBox');
+                if (liveBox) {
+                    if (isActiveNow) {
+                        liveBox.style.display = 'flex';
+                    } else {
+                        liveBox.style.display = 'none';
                     }
                 }
-            });
-        }
 
-        function loadDataForDate(dateStr) {
-            if(currentDbRef) { currentDbRef.off(); }
-
-            document.getElementById('res-list').innerHTML = "<tr><td colspan='4' class='loading-text'>Loading Result...</td></tr>";
-
-            let cachedData = localStorage.getItem('canvas_cache_' + dateStr);
-            if(cachedData) {
-                try { renderTableData(JSON.parse(cachedData), dateStr); } catch(e) {}
-            }
-
-            currentDbRef = db.ref('results/' + dateStr);
-            currentDbRef.on('value', snap => {
-                const data = snap.val();
-                if(data) {
-                    localStorage.setItem('canvas_cache_' + dateStr, JSON.stringify(data));
+                if (isActiveNow) {
+                    let remMin = 14 - (currentMin % 15);
+                    let remSec = 59 - currentSec;
+                    timer.innerHTML = `00h ${String(remMin).padStart(2, '0')}m ${String(remSec).padStart(2, '0')}s`;
+                } else {
+                    timer.innerHTML = `MARKET CLOSED`;
                 }
-                renderTableData(data, dateStr);
-            });
+            }, 1000);
         }
-
-        setInterval(() => {
-            let selectedDate = document.getElementById('resultDateSelect').value;
-            const todayStr = getISTTimeData().dateStr;
-            if(selectedDate === todayStr) {
-                db.ref('results/' + selectedDate).once('value', snap => {
-                    const data = snap.val();
-                    if(data) { renderTableData(data, selectedDate); }
-                });
-            }
-        }, 1000);
-
-        function onDateChanged() {
-            let selectedDate = document.getElementById('resultDateSelect').value;
-            loadDataForDate(selectedDate);
-        }
-
-        function arm() { 
-            manual = true;
-            alert("Force Override Arm mode set!");
-        }
-
-        const sel = document.getElementById('drawTime');
-        const missedSel = document.getElementById('missedSlotTime');
-        
-        for(let h = 9; h <= 22; h++) {
-            for(let m = 0; m < 60; m += 15) {
-                if(h === 22 && m > 0) break;
-                let hh = h > 12 ? h - 12 : h;
-                let am = h >= 12 ? 'PM' : 'AM';
-                let t = hh + ":" + (m === 0 ? '00' : m) + " " + am; 
-                sel.add(new Option(t, t));
-                missedSel.add(new Option(t, t));
-            }
-        }
-
-        setupDateLimits();
-        updateSlotInfo();
-        loadDataForDate(document.getElementById('resultDateSelect').value);
-        cleanOldResultsFromFirebase(); 
     </script>
 </body>
 </html>
