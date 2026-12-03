@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CANVAS PLAY NIGHT - KOHINOOR ENTERPRISES</title>
+    <title>CΛNVΛS™ - KOHINOOR ENTERPRISES</title>
     
     <!-- Minimal Firebase SDKs (Compat only) -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
@@ -23,9 +23,11 @@
         html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
 
         .sticky-top-section { flex-shrink: 0; background: #120c1f; z-index: 1000; width: 100%; border-bottom: 2px solid rgba(197, 160, 89, 0.3); will-change: transform; }
-        .header-top-banner { text-align: center; padding: 4px 8px 2px 8px; }
-        .banner-title { font-size: 1.1em; font-weight: 700; color: #ffffff; font-family: serif; line-height: 1.2; }
-        .banner-subtitle { font-size: 0.52em; font-weight: 800; color: #cccccc; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
+        .header-top-banner { text-align: center; padding: 6px 8px 3px 8px; }
+        
+        /* यहाँ नाम का साइज़ बड़ा कर दिया गया है */
+        .banner-title { font-size: 1.5em; font-weight: 900; color: #ffffff; font-family: serif; letter-spacing: 1px; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .banner-subtitle { font-size: 0.55em; font-weight: 800; color: #cccccc; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
 
         /* Slimmer Premium Scroll Bar CSS */
         .canvas-premium {
@@ -133,14 +135,14 @@
 
     <div class="sticky-top-section">
         <div class="header-top-banner">
-            <div class="banner-title">Canvas Play Night</div>
+            <div class="banner-title">CΛNVΛS™</div>
             <div class="banner-subtitle" style="color: var(--gold-light); font-size: 0.72em; margin-bottom: 1px;">2D Result</div>
             <div class="banner-subtitle" style="font-size: 0.5em;">Kohinoor Enterprises &bull; Amusement</div>
         </div>
 
         <div class="canvas-premium">
           <div class="canvas-track">
-            <span>✦ WELCOME TO CΛNVΛS PLAY NIGHT™ ✦</span>
+            <span>✦ WELCOME TO CΛNVΛS™ ✦</span>
             <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
             <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
             <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
@@ -149,7 +151,7 @@
             <span>🔞 STRICTLY 18+ ONLY • NO MINORS ALLOWED</span>
             <span>✧ YOUR TRUST • OUR RESPONSIBILITY ✧</span>
 
-            <span>✦ WELCOME TO CΛNVΛS PLAY NIGHT™ ✦</span>
+            <span>✦ WELCOME TO CΛNVΛS™ ✦</span>
             <span>♛ KOHINOOR ENTERPRISES AMUSEMENT ♛</span>
             <span>◆ SKILL GAME & ENTERTAINMENT ◆</span>
             <span>⚡ FAST RESULTS • QUICK DISPLAY ⚡</span>
@@ -211,7 +213,7 @@
                 <a onclick="openModal('privacyModal')">Privacy Policy</a>
                 <a onclick="openModal('termsModal')">Terms & Conditions</a>
             </div>
-            &copy; 2026 CANVAS PLAY NIGHT &bull; All Rights Reserved
+            &copy; 2026 CΛNVΛS™ &bull; All Rights Reserved
         </footer>
     </div>
 
@@ -245,7 +247,7 @@
         </div>
     </div>
 
-    <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">About Us</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div><div class="modal-body"><p><strong>CANVAS PLAY NIGHT™</strong> एक प्रीमियम स्किल गेमिंग और एंटरटेनमेंट प्लेटफॉर्म है।</p></div></div></div>
+    <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">About Us</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div><div class="modal-body"><p><strong>CΛNVΛS™</strong> एक प्रीमियम स्किल गेमिंग और एंटरटेनमेंट प्लेटफॉर्म है।</p></div></div></div>
     <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Rules</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div><div class="modal-body"><p>सभी ऑटोमेटेड ड्रॉ सुबह 09:00 AM से रात 10:00 PM के बीच होते हैं।</p></div></div></div>
     <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Support</span><button class="modal-close" onclick="closeModal('supportModal')">&times;</button></div><div class="modal-body"><p>सपोर्ट डेस्क से संपर्क करें।</p></div></div></div>
     <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Privacy</span><button class="modal-close" onclick="closeModal('privacyModal')">&times;</button></div><div class="modal-body"><p>आपकी गोपनीयता सुरक्षित है।</p></div></div></div>
@@ -399,7 +401,6 @@
             let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
             if (selectedDateVal && selectedDateVal !== todayStr) {
-                // Pichli date select karte hi screen par Loading Result dikhayega
                 document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
                 document.getElementById('drawsCounterText').innerText = "Completed: ...";
 
