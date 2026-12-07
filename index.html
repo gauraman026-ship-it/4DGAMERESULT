@@ -102,9 +102,18 @@
         .live-indicator { display: flex; align-items: center; gap: 4px; color: var(--accent-red); font-weight: 900; animation: liveBlink 1.2s infinite ease-in-out; }
         .live-dot { height: 6px; width: 6px; background-color: var(--accent-red); border-radius: 50%; display: inline-block; animation: liveBlink 1s infinite ease-in-out; box-shadow: 0 0 6px var(--accent-red); }
 
-        .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 8px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 10px; background: var(--bg-dark); contain: content; }
+        .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 8px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
         
         .result-block { background: #fdfbf7 !important; border: 1px solid #dcd6cd; border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
+        
+        /* सबसे ऊपर वाले रिजल्ट ब्लॉक को ऊपर वाली पट्टी से बिल्कुल सटाने के लिए */
+        #today-container .result-block:first-child { 
+            border-top-left-radius: 0px !important; 
+            border-top-right-radius: 0px !important; 
+            border-top: none !important;
+            margin-top: 0px !important;
+        }
+
         .time-header { font-weight: 900; display: flex; align-items: center; justify-content: center !important; background: linear-gradient(135deg, #1d3557, #457b9d) !important; color: #ffffff !important; padding: 6px !important; font-size: 0.8em !important; }
         
         .chart-table { display: flex; flex-direction: column; width: 100%; background: #fdfbf7 !important; }
@@ -122,9 +131,11 @@
         .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(197, 160, 89, 0.3); padding-bottom: 8px; margin-bottom: 10px; }
         .modal-title { color: var(--gold-primary); font-size: 0.85em; font-weight: 900; }
         .modal-close { background: none; border: none; color: var(--accent-red); font-size: 1.2em; font-weight: 900; cursor: pointer; }
-        .modal-body { color: #ccc; font-size: 0.75em; line-height: 1.5; }
+        .modal-body { color: #ddd; font-size: 0.75em; line-height: 1.5; }
         .modal-body p { margin-bottom: 8px; }
-        .modal-body ul { padding-left: 15px; margin-bottom: 8px; }
+        .modal-body ul { padding-left: 16px; margin-bottom: 8px; }
+        .modal-body li { margin-bottom: 5px; }
+        .modal-body strong { color: var(--gold-light); }
         
         .admin-input { width: 100%; background: #111; border: 1px solid var(--gold-primary); color: #fff; padding: 8px; border-radius: 4px; margin-bottom: 8px; font-size: 0.85em; }
         .admin-btn { font-weight: 900; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 0.75em; }
@@ -218,7 +229,7 @@
         </footer>
     </div>
 
-    <!-- Modals -->
+    <!-- Admin Panel Modal -->
     <div id="adminPanelModal" class="modal-overlay" onclick="outsideClose(event, 'adminPanelModal')">
         <div class="modal-card">
             <div class="modal-header">
@@ -248,11 +259,98 @@
         </div>
     </div>
 
-    <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">About Us</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div><div class="modal-body"><p><strong>CΛNVΛS™</strong> एक प्रीमियम स्किल गेमिंग और एंटरटेनमेंट प्लेटफॉर्म है।</p></div></div></div>
-    <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Rules</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div><div class="modal-body"><p>सभी ऑटोमेटेड ड्रॉ सुबह 09:00 AM से रात 10:00 PM के बीच होते हैं।</p></div></div></div>
-    <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Support</span><button class="modal-close" onclick="closeModal('supportModal')">&times;</button></div><div class="modal-body"><p>सपोर्ट डेस्क से संपर्क करें।</p></div></div></div>
-    <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Privacy</span><button class="modal-close" onclick="closeModal('privacyModal')">&times;</button></div><div class="modal-body"><p>आपकी गोपनीयता सुरक्षित है।</p></div></div></div>
-    <div id="termsModal" class="modal-overlay" onclick="outsideClose(event, 'termsModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">Terms</span><button class="modal-close" onclick="closeModal('termsModal')">&times;</button></div><div class="modal-body"><p>नियम व शर्तें लागू।</p></div></div></div>
+    <!-- About Us Modal -->
+    <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">✦ ABOUT US</span>
+                <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p><strong>CΛNVΛS™ (SKILL GAME 2D)</strong> is a premier, high-speed, and transparent digital entertainment and information portal operated under <strong>Kohinoor Enterprises Amusement</strong>.</p>
+                <ul>
+                    <li><strong>Real-Time Updates:</strong> Designed to deliver accurate and live 2D chart results instantly without any lag.</li>
+                    <li><strong>Optimized Performance:</strong> Built on cutting-edge cloud architecture ensuring sub-second load times even on low-bandwidth networks.</li>
+                    <li><strong>Absolute Integrity:</strong> All published results are permanently locked and secured upon generation to maintain total reliability.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Rules Modal -->
+    <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">◆ GAME RULES & SCHEDULE</span>
+                <button class="modal-close" onclick="closeModal('rulesModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>All draws and charts on <strong>CΛNVΛS™</strong> operate automatically in accordance with a strict schedule:</p>
+                <ul>
+                    <li><strong>Operating Hours:</strong> Daily from <strong>09:00 AM</strong> to <strong>10:00 PM</strong> IST.</li>
+                    <li><strong>Draw Interval:</strong> A new draw is generated every <strong>15 minutes</strong> (totaling 53 scheduled draws daily).</li>
+                    <li><strong>Series Structure:</strong> Results span across 10 distinct series ranging from <strong>00-09</strong> up to <strong>90-99</strong> in a 100-number grid format.</li>
+                    <li><strong>Highlight Criteria:</strong> Numbers featuring identical double-digit suffixes (e.g., 22, 55, 88) are highlighted in bold red for enhanced visibility.</li>
+                    <li><strong>Historical Archive:</strong> Users can effortlessly review past results for up to the preceding <strong>30 days</strong> using the built-in Date Picker.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Support Modal -->
+    <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">☎ CUSTOMER SUPPORT</span>
+                <button class="modal-close" onclick="closeModal('supportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>If you encounter any technical difficulties or have inquiries regarding portal navigation, our support desk is readily available to assist you.</p>
+                <ul>
+                    <li><strong>Support Hours:</strong> Available daily from 09:00 AM to 10:00 PM IST.</li>
+                    <li><strong>Technical Tip:</strong> In case of outdated view or sync delay, please refresh the page or ensure today's date is selected in the Date Picker.</li>
+                    <li><strong>Assistance:</strong> Connect directly through your authorized local distributor or designated service channel.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Policy Modal -->
+    <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">🔒 PRIVACY POLICY</span>
+                <button class="modal-close" onclick="closeModal('privacyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>At <strong>CΛNVΛS™</strong>, we prioritize user privacy and data security above all else:</p>
+                <ul>
+                    <li><strong>Zero Personal Collection:</strong> We do not collect names, phone numbers, financial details, or sensitive personal information to view results.</li>
+                    <li><strong>Secure Connection:</strong> All data transmissions are fully encrypted via secure cloud infrastructure.</li>
+                    <li><strong>No Data Sharing:</strong> User data or access metrics are never sold, traded, or shared with third-party entities.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terms & Conditions Modal -->
+    <div id="termsModal" class="modal-overlay" onclick="outsideClose(event, 'termsModal')">
+        <div class="modal-card">
+            <div class="modal-header">
+                <span class="modal-title">⚖ TERMS & CONDITIONS</span>
+                <button class="modal-close" onclick="closeModal('termsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>By accessing and using this portal, you agree to abide by the following terms:</p>
+                <ul>
+                    <li><strong>Age Restriction (18+ Only):</strong> This platform is strictly intended for adults aged <strong>18 years or older</strong> for skill and entertainment purposes. Minors are strictly prohibited.</li>
+                    <li><strong>Informational Purpose:</strong> All charts, numbers, and timetables displayed are strictly for informational and recreational entertainment use.</li>
+                    <li><strong>Regulatory Compliance:</strong> Users are solely responsible for ensuring compliance with all local laws and jurisdiction regulations applicable in their region.</li>
+                    <li><strong>Binding Authority:</strong> In the event of any technical anomaly or dispute, the official records maintained on the <strong>Kohinoor Enterprises Amusement</strong> server shall remain final and binding.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
     <script>
         let tapCount = 0, tapTimer = null;
