@@ -106,7 +106,6 @@
         
         .result-block { background: #fdfbf7 !important; border: 1px solid #dcd6cd; border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
         
-        /* सबसे ऊपर वाले रिजल्ट ब्लॉक को ऊपर वाली पट्टी से बिल्कुल सटाने के लिए */
         #today-container .result-block:first-child { 
             border-top-left-radius: 0px !important; 
             border-top-right-radius: 0px !important; 
@@ -291,7 +290,7 @@
                     <li><strong>Draw Interval:</strong> A new draw is generated every <strong>15 minutes</strong> (totaling 53 scheduled draws daily).</li>
                     <li><strong>Series Structure:</strong> Results span across 10 distinct series ranging from <strong>00-09</strong> up to <strong>90-99</strong> in a 100-number grid format.</li>
                     <li><strong>Highlight Criteria:</strong> Numbers featuring identical double-digit suffixes (e.g., 22, 55, 88) are highlighted in bold red for enhanced visibility.</li>
-                    <li><strong>Historical Archive:</strong> Users can effortlessly review past results for up to the preceding <strong>30 days</strong> using the built-in Date Picker.</li>
+                    <li><strong>Historical Archive:</strong> Users can review past results for up to the preceding <strong>5 days</strong> using the built-in Date Picker.</li>
                 </ul>
             </div>
         </div>
@@ -353,6 +352,9 @@
     </div>
 
     <script>
+        const RETENTION_DAYS = 5;
+        const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
+
         let tapCount = 0, tapTimer = null;
         document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
             tapCount++;
@@ -366,15 +368,40 @@
             }
         });
 
-        document.addEventListener("DOMContentLoaded", () => {
-            let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        let serverTimeOffset = 0;
+        let globalDatabaseCache = {};
+        let pastDateCache = {};
+        let currentSeriesFilter = 'all';
+        const allSeriesBases = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+        let globalSettingsData = {};
+
+        function getISTDate() { return new Date(Date.now() + serverTimeOffset); }
+
+        function getISTDateInputStr(dateObj = getISTDate()) {
+            return dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        }
+
+        function getDateKeyPrefixFromInput(dateInputVal) {
+            let parts = dateInputVal.split('-');
+            let yearNum = parts[0];
+            let dObj = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+            let day = String(dObj.getUTCDate()).padStart(2, '0');
+            let monthShort = dObj.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+            return `${day}_${monthShort}_${yearNum}`;
+        }
+
+        function syncDatePickerLimits() {
+            let nowIST = getISTDate();
+            let todayStr = getISTDateInputStr(nowIST);
             let dateInput = document.getElementById('dateFilterInput');
-            dateInput.value = todayStr;
+            if (!dateInput.value) dateInput.value = todayStr;
             dateInput.max = todayStr;
-            
-            let minDateObj = new Date();
-            minDateObj.setDate(minDateObj.getDate() - 30);
-            dateInput.min = minDateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            let minDateObj = new Date(nowIST.getTime() - RETENTION_MS);
+            dateInput.min = getISTDateInputStr(minDateObj);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncDatePickerLimits();
         });
 
         function populateTimeDropdowns() {
@@ -423,14 +450,17 @@
             let [h, m] = tp.split(':').map(Number);
             if (mod === 'PM' && h < 12) h += 12;
             if (mod === 'AM' && h === 12) h = 0;
-            let now = getISTDate(); now.setHours(h, m, 0, 0);
-            let key = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_') + "_" + String(now.getHours()).padStart(2, '0') + "_" + String(now.getMinutes()).padStart(2, '0');
-            firebase.database().ref('resultsData/blocks/' + key).remove().then(() => alert('Deleted!'));
-        }
 
-        let serverTimeOffset = 0;
-        let globalDatabaseCache = {};
-        function getISTDate() { return new Date(Date.now() + serverTimeOffset); }
+            let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
+            let dateKey = getDateKeyPrefixFromInput(selectedDateVal);
+            let key = `${dateKey}_${String(h).padStart(2, '0')}_${String(m).padStart(2, '0')}`;
+
+            firebase.database().ref('resultsData/blocks/' + key).remove().then(() => {
+                delete pastDateCache[dateKey];
+                alert('Deleted!');
+                onDateChanged();
+            });
+        }
 
         const firebaseConfig = {
             apiKey: "AIzaSyB177VZR1JOVCXKM2hW19Brbhn6Ozv5SpA",
@@ -445,13 +475,12 @@
 
         document.addEventListener("DOMContentLoaded", () => {
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            firebase.database().ref(".info/serverTimeOffset").on("value", s => { serverTimeOffset = s.val() || 0; });
+            firebase.database().ref(".info/serverTimeOffset").on("value", s => {
+                serverTimeOffset = s.val() || 0;
+                syncDatePickerLimits();
+            });
             setTimeout(() => { initApp(); }, 50);
         });
-
-        let currentSeriesFilter = 'all';
-        const allSeriesBases = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
-        let globalSettingsData = {};
 
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
         function closeModal(id) { document.getElementById(id).style.display = 'none'; }
@@ -495,29 +524,43 @@
             });
         }
 
+        // Sirf tabhi download hoga jab user koi pichli date select karega
         function onDateChanged() {
-            let selectedDateVal = document.getElementById('dateFilterInput').value;
-            let todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+            let dateInputEl = document.getElementById('dateFilterInput');
+            let selectedDateVal = dateInputEl.value;
+            let todayStr = getISTDateInputStr();
 
-            if (selectedDateVal && selectedDateVal !== todayStr) {
-                document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
-                document.getElementById('drawsCounterText').innerText = "Completed: ...";
+            if (!selectedDateVal) {
+                selectedDateVal = todayStr;
+                dateInputEl.value = todayStr;
+            }
 
-                let parts = selectedDateVal.split('-');
-                let targetYearNum = parts[0];
-                let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
-                let targetDay = parseInt(parts[2], 10);
-                let targetMonthShort = dObj.toLocaleString('en-GB', { month: 'short' });
+            if (selectedDateVal === todayStr) {
+                processSnapshotData(globalDatabaseCache);
+                return;
+            }
 
-                let dateKeyPrefix = `${String(targetDay).padStart(2, '0')}_${targetMonthShort}_${targetYearNum}`;
-                
-                firebase.database().ref('resultsData/blocks').orderByKey().startAt(dateKeyPrefix).endAt(dateKeyPrefix + "\uf8ff").once('value', snapshot => {
+            let dateKeyPrefix = getDateKeyPrefixFromInput(selectedDateVal);
+
+            if (Object.prototype.hasOwnProperty.call(pastDateCache, dateKeyPrefix)) {
+                processSnapshotData(pastDateCache[dateKeyPrefix]);
+                return;
+            }
+
+            document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
+            document.getElementById('drawsCounterText').innerText = "Completed: ...";
+
+            firebase.database().ref('resultsData/blocks')
+                .orderByKey()
+                .startAt(dateKeyPrefix)
+                .endAt(dateKeyPrefix + "\uf8ff")
+                .once('value', snapshot => {
+                    if (document.getElementById('dateFilterInput').value !== selectedDateVal) return;
+
                     let fetchedData = snapshot.exists() ? snapshot.val() : {};
+                    pastDateCache[dateKeyPrefix] = fetchedData;
                     processSnapshotData(fetchedData);
                 });
-            } else {
-                processSnapshotData(globalDatabaseCache);
-            }
         }
 
         function getSeededIndex(seedString, maxLimit) {
@@ -533,7 +576,7 @@
         function cleanOldFirebaseData() {
             if (cleanupDone) return;
             cleanupDone = true;
-            let cutoffTime = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            let cutoffTime = getISTDate().getTime() - RETENTION_MS;
             let dbRef = firebase.database().ref('resultsData/blocks');
             
             dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
@@ -643,24 +686,13 @@
             let todayContainer = document.getElementById('today-container');
             if (!blocksObj || typeof blocksObj !== 'object') blocksObj = {};
 
-            let selectedDateVal = document.getElementById('dateFilterInput').value; 
-            let targetDay, targetMonthShort, targetYearNum;
-
-            if (selectedDateVal) {
-                let parts = selectedDateVal.split('-');
-                targetYearNum = parts[0];
-                let dObj = new Date(parts[0], parts[1] - 1, parts[2]);
-                targetDay = parseInt(parts[2], 10);
-                targetMonthShort = dObj.toLocaleString('en-GB', { month: 'short' });
-            } else {
-                let nDate = getISTDate();
-                targetDay = nDate.getDate();
-                targetMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
-                targetYearNum = String(nDate.getFullYear());
-            }
+            let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
+            let prefix = getDateKeyPrefixFromInput(selectedDateVal);
+            let [targetDayStr, targetMonthShort, targetYearNum] = prefix.split('_');
+            let targetDay = parseInt(targetDayStr, 10);
 
             let keys = Object.keys(blocksObj).filter(k => {
-                let isMatchingDate = (k.startsWith(targetDay + "_") || k.startsWith(String(targetDay).padStart(2, '0') + "_")) &&
+                let isMatchingDate = (k.startsWith(targetDay + "_") || k.startsWith(targetDayStr + "_")) &&
                        k.includes(targetMonthShort) && k.includes(targetYearNum);
                 if (!isMatchingDate) return false;
 
@@ -705,29 +737,57 @@
             });
         }
 
+        let activeTodayListenerRef = null;
+        let activeTodayDateStr = "";
+
+        function attachTodayListener(db) {
+            let currentTodayStr = getISTDateInputStr();
+            if (activeTodayDateStr === currentTodayStr && activeTodayListenerRef) return;
+
+            if (activeTodayListenerRef) {
+                activeTodayListenerRef.off();
+            }
+
+            activeTodayDateStr = currentTodayStr;
+            let todayKeyPrefix = getDateKeyPrefixFromInput(currentTodayStr);
+
+            activeTodayListenerRef = db.ref('resultsData/blocks')
+                .orderByKey()
+                .startAt(todayKeyPrefix)
+                .endAt(todayKeyPrefix + "\uf8ff");
+
+            activeTodayListenerRef.on('value', snapshot => {
+                globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
+                let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
+                if (selectedDateVal === getISTDateInputStr()) {
+                    processSnapshotData(globalDatabaseCache);
+                }
+                cleanOldFirebaseData();
+            });
+        }
+
         function initApp() {
             const db = firebase.database();
             db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
 
-            let nDate = new Date();
-            let todayDay = nDate.getDate();
-            let todayMonthShort = nDate.toLocaleString('en-GB', { month: 'short' });
-            let todayYearNum = String(nDate.getFullYear());
-            let todayKeyPrefix = `${String(todayDay).padStart(2, '0')}_${todayMonthShort}_${todayYearNum}`;
-
-            db.ref('resultsData/blocks').orderByKey().startAt(todayKeyPrefix).endAt(todayKeyPrefix + "\uf8ff")
-              .on('value', snapshot => {
-                  globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
-                  let selectedDateVal = document.getElementById('dateFilterInput').value;
-                  let todayStr = nDate.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-                  if (!selectedDateVal || selectedDateVal === todayStr) {
-                      processSnapshotData(globalDatabaseCache);
-                  }
-                  cleanOldFirebaseData();
-              });
+            attachTodayListener(db);
 
             setInterval(() => {
                 let nowCheck = getISTDate();
+
+                // Agar raat 12 baje date badal jaye to auto naye din par switch aur cleanup
+                let latestTodayStr = getISTDateInputStr(nowCheck);
+                if (latestTodayStr !== activeTodayDateStr) {
+                    let dateInput = document.getElementById('dateFilterInput');
+                    let wasOnPreviousToday = (dateInput.value === activeTodayDateStr);
+                    syncDatePickerLimits();
+                    if (wasOnPreviousToday) {
+                        dateInput.value = latestTodayStr;
+                    }
+                    cleanupDone = false;
+                    attachTodayListener(db);
+                }
+
                 let hCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
                 let mCheck = Math.floor(parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10) / 15) * 15;
                 let sCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', second: 'numeric' }).format(nowCheck), 10);
