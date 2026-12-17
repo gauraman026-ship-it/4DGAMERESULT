@@ -17,6 +17,8 @@
           --gold-light: #e6c57e;
           --accent-red: #d32f2f;
           --text-main: #111111;
+          --soft-cream: #f7efe0;
+          --soft-cream-border: #e4d6bc;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent !important; }
@@ -129,7 +131,7 @@
 
         .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 8px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
         
-        .result-block { background: #fdfbf7 !important; border: 1px solid #dcd6cd; border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
+        .result-block { background: var(--soft-cream) !important; border: 1px solid var(--soft-cream-border); border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
         
         #today-container .result-block:first-child { 
             border-top-left-radius: 0px !important; 
@@ -140,15 +142,16 @@
 
         .time-header { position: relative; font-weight: 900; display: flex; align-items: center; justify-content: center !important; background: linear-gradient(135deg, #1d3557, #457b9d) !important; color: #ffffff !important; padding: 6px !important; font-size: 0.8em !important; }
         
-        .chart-table { display: flex; flex-direction: column; width: 100%; background: #fdfbf7 !important; }
+        .chart-table { display: flex; flex-direction: column; width: 100%; background: var(--soft-cream) !important; }
         .row-grid { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; }
         
-        .cell { background: #fdfbf7 !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid #eae2d6 !important; }
+        .cell { background: var(--soft-cream) !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid var(--soft-cream-border) !important; }
         .red-pair { color: #d32f2f !important; font-weight: 900 !important; }
 
         .site-footer { background: #121212 !important; border-top: 1px solid #333; padding: 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; margin-top: auto; }
         .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-bottom: 3px; }
         .footer-links a { color: var(--gold-light); text-decoration: none; cursor: pointer; font-weight: 700; }
+        .copyright-text { color: #bdbdbd; font-weight: 600; letter-spacing: 0.3px; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 15px; }
         .modal-card { background: #1e1e1e; border: 2px solid var(--gold-primary); border-radius: 8px; width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto; padding: 15px; color: #fff; }
@@ -248,7 +251,7 @@
                 <a onclick="openModal('privacyModal')">Privacy Policy</a>
                 <a onclick="openModal('termsModal')">Terms & Conditions</a>
             </div>
-            &copy; 2026 CΛNVΛS™ &bull; All Rights Reserved
+            <div class="copyright-text">&copy; 2026 CΛNVΛS™ &bull; Kohinoor Enterprises Amusement &bull; All Rights Reserved</div>
         </footer>
     </div>
 
@@ -378,6 +381,7 @@
     <script>
         const RETENTION_DAYS = 5;
         const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
+        const SOFT_CREAM_BG = "#f7efe0";
 
         let tapCount = 0, tapTimer = null;
         document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
@@ -707,7 +711,7 @@
                             if (val.length < 4) val = val.padEnd(4, '0');
                             
                             let formattedHtml = formatCellNumber(val);
-                            newBlock += `<div class="cell" style="background:#fdfbf7 !important; color:#111111 !important; font-weight:800 !important;">${formattedHtml}</div>`;
+                            newBlock += `<div class="cell" style="background:${SOFT_CREAM_BG} !important; color:#111111 !important; font-weight:800 !important;">${formattedHtml}</div>`;
                         }
                         newBlock += `</div>`;
                     });
@@ -780,7 +784,7 @@
                     }
                     tmp.querySelectorAll('.cell').forEach(cell => {
                         let numText = cell.innerText.trim();
-                        cell.style.setProperty('background', '#fdfbf7', 'important');
+                        cell.style.setProperty('background', SOFT_CREAM_BG, 'important');
                         cell.style.setProperty('color', '#111111', 'important');
                         cell.style.setProperty('font-weight', '800', 'important');
                         cell.innerHTML = formatCellNumber(numText);
