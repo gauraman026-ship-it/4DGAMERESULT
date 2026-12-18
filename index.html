@@ -118,6 +118,7 @@
           background: transparent;
           border: none;
           padding: 0;
+          z-index: 2;
           animation: liveBlink 1.1s infinite ease-in-out;
         }
 
@@ -136,6 +137,7 @@
           background: transparent;
           border: none;
           padding: 0;
+          z-index: 2;
         }
 
         .live-dot {
@@ -784,13 +786,13 @@
             let liveBadge = document.getElementById('activeDrawLiveBadge');
             if (!liveBadge) return;
 
-            let canShowLive = isActiveNow && isTodaySelected && isFirebaseConnected && navigator.onLine;
+            let canShowLive = isActiveNow && isTodaySelected && navigator.onLine && (isFirebaseConnected || Object.keys(globalDatabaseCache).length > 0);
             liveBadge.style.display = canShowLive ? 'inline-flex' : 'none';
         }
 
         function decorateBlockHtml(rawHtml, showBadge, isTodaySelected) {
             let html = rawHtml.replace(
-                /<div class="time-header">([\s\S]*?)<\/div>/i,
+                /<div[^>]*class="[^"]*time-header[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
                 (_, inner) => {
                     let cleanTimeText = inner.replace(/<[^>]*>/g, '').replace(/LIVE|LATEST|OFFLINE/g, '').replace(/[\s•]+/g, ' ').trim();
                     let badge = '';
@@ -803,8 +805,8 @@
                 }
             );
             return html.replace(
-                /<div class="cell"([^>]*)>([\s\S]*?)<\/div>/gi,
-                (_, attrs, numInner) => {
+                /<div[^>]*class="[^"]*cell[^"]*"[^>]*>([\s\S]*?)<\/div>/gi,
+                (_, numInner) => {
                     let numText = numInner.replace(/<[^>]*>/g, '').trim();
                     return `<div class="cell" style="background:${SOFT_CREAM_BG} !important; color:#111111 !important; font-weight:800 !important;">${formatCellNumber(numText)}</div>`;
                 }
