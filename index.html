@@ -22,7 +22,7 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent !important; }
-        html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
+        html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
 
         .sticky-top-section { flex-shrink: 0; background: #120c1f; z-index: 1000; width: 100%; border-bottom: 2px solid rgba(197, 160, 89, 0.3); will-change: transform; }
         .header-top-banner { text-align: center; padding: 6px 8px 3px 8px; }
@@ -121,6 +121,23 @@
           animation: liveBlink 1.1s infinite ease-in-out;
         }
 
+        .header-latest-badge {
+          position: absolute;
+          left: 8px;
+          top: 50%;
+          transform: translateY(-50%);
+          display: inline-flex;
+          align-items: center;
+          font-size: 0.68em;
+          font-weight: 900;
+          color: #f3df9b;
+          letter-spacing: 0.6px;
+          line-height: 1;
+          background: transparent;
+          border: none;
+          padding: 0;
+        }
+
         .live-dot {
           height: 6px;
           width: 6px;
@@ -129,7 +146,7 @@
           display: inline-block;
         }
 
-        .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 8px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
+        .main-scroll-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 6px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
         
         .result-block { background: var(--soft-cream) !important; border: 1px solid var(--soft-cream-border); border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
         
@@ -148,7 +165,7 @@
         .cell { background: var(--soft-cream) !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid var(--soft-cream-border) !important; }
         .red-pair { color: #d32f2f !important; font-weight: 900 !important; }
 
-        .site-footer { background: #121212 !important; border-top: 1px solid #333; padding: 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; margin-top: auto; }
+        .site-footer { flex-shrink: 0; background: #0b0714 !important; border-top: 1px solid rgba(197, 160, 89, 0.25); padding: 6px 6px 8px 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; z-index: 900; }
         .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-bottom: 3px; }
         .footer-links a { color: var(--gold-light); text-decoration: none; cursor: pointer; font-weight: 700; }
         .copyright-text { color: #bdbdbd; font-weight: 600; letter-spacing: 0.3px; }
@@ -242,18 +259,18 @@
                 <div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>
             </div>
         </div>
-
-        <footer class="site-footer">
-            <div class="footer-links">
-                <a onclick="openModal('aboutModal')">About Us</a>
-                <a onclick="openModal('rulesModal')">Game Rules</a>
-                <a onclick="openModal('supportModal')">Support</a>
-                <a onclick="openModal('privacyModal')">Privacy Policy</a>
-                <a onclick="openModal('termsModal')">Terms & Conditions</a>
-            </div>
-            <div class="copyright-text">&copy; 2026 CΛNVΛS™ &bull; Kohinoor Enterprises Amusement &bull; All Rights Reserved</div>
-        </footer>
     </div>
+
+    <footer class="site-footer">
+        <div class="footer-links">
+            <a onclick="openModal('aboutModal')">About Us</a>
+            <a onclick="openModal('rulesModal')">Game Rules</a>
+            <a onclick="openModal('supportModal')">Support</a>
+            <a onclick="openModal('privacyModal')">Privacy Policy</a>
+            <a onclick="openModal('termsModal')">Terms & Conditions</a>
+        </div>
+        <div class="copyright-text">&copy; 2026 CΛNVΛS™ &bull; Kohinoor Enterprises Amusement &bull; All Rights Reserved</div>
+    </footer>
 
     <!-- Admin Panel Modal -->
     <div id="adminPanelModal" class="modal-overlay" onclick="outsideClose(event, 'adminPanelModal')">
@@ -382,6 +399,7 @@
         const RETENTION_DAYS = 5;
         const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
         const SOFT_CREAM_BG = "#f7efe0";
+        const CACHE_PREFIX = "canvas2d_day_";
 
         let tapCount = 0, tapTimer = null;
         document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
@@ -419,6 +437,23 @@
             return `${day}_${monthShort}_${yearNum}`;
         }
 
+        function readLocalCache(dateKeyPrefix) {
+            try {
+                const raw = localStorage.getItem(CACHE_PREFIX + dateKeyPrefix);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object') ? parsed : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function writeLocalCache(dateKeyPrefix, dataObj) {
+            try {
+                localStorage.setItem(CACHE_PREFIX + dateKeyPrefix, JSON.stringify(dataObj));
+            } catch (_) {}
+        }
+
         function syncDatePickerLimits() {
             let nowIST = getISTDate();
             let todayStr = getISTDateInputStr(nowIST);
@@ -428,10 +463,6 @@
             let minDateObj = new Date(nowIST.getTime() - RETENTION_MS);
             dateInput.min = getISTDateInputStr(minDateObj);
         }
-
-        document.addEventListener("DOMContentLoaded", () => {
-            syncDatePickerLimits();
-        });
 
         function populateTimeDropdowns() {
             let optionsHtml = "";
@@ -486,6 +517,7 @@
 
             firebase.database().ref('resultsData/blocks/' + key).remove().then(() => {
                 delete pastDateCache[dateKey];
+                try { localStorage.removeItem(CACHE_PREFIX + dateKey); } catch (_) {}
                 alert('Deleted!');
                 onDateChanged();
             });
@@ -503,12 +535,22 @@
         };
 
         document.addEventListener("DOMContentLoaded", () => {
+            syncDatePickerLimits();
+            const initialPrefix = getDateKeyPrefixFromInput(document.getElementById('dateFilterInput').value);
+            const cachedToday = readLocalCache(initialPrefix);
+            if (cachedToday) {
+                globalDatabaseCache = cachedToday;
+                processSnapshotData(cachedToday);
+            }
+
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            firebase.database().ref(".info/serverTimeOffset").on("value", s => {
+            const db = firebase.database();
+
+            db.ref(".info/serverTimeOffset").on("value", s => {
                 serverTimeOffset = s.val() || 0;
                 syncDatePickerLimits();
             });
-            firebase.database().ref(".info/connected").on("value", s => {
+            db.ref(".info/connected").on("value", s => {
                 isFirebaseConnected = Boolean(s.val()) && navigator.onLine;
                 updateLiveBadgeVisibility();
             });
@@ -520,7 +562,8 @@
                 isFirebaseConnected = false;
                 updateLiveBadgeVisibility();
             });
-            setTimeout(() => { initApp(); }, 50);
+
+            initApp(db);
         });
 
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
@@ -587,6 +630,13 @@
                 return;
             }
 
+            const localPast = readLocalCache(dateKeyPrefix);
+            if (localPast) {
+                pastDateCache[dateKeyPrefix] = localPast;
+                processSnapshotData(localPast);
+                return;
+            }
+
             document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
             document.getElementById('drawsCounterText').innerText = "Completed: ...";
 
@@ -599,6 +649,7 @@
 
                     let fetchedData = snapshot.exists() ? snapshot.val() : {};
                     pastDateCache[dateKeyPrefix] = fetchedData;
+                    writeLocalCache(dateKeyPrefix, fetchedData);
                     processSnapshotData(fetchedData);
                 });
         }
@@ -633,6 +684,7 @@
         function generateAndSave(customTime = null) {
             firebase.database().ref('settings').once('value').then(snap => {
                 let sObj = snap.val() || {};
+                globalSettingsData = sObj;
                 
                 let getCfg = (seriesKey) => {
                     let seriesConfig = sObj[seriesKey] || {};
@@ -736,6 +788,29 @@
             liveBadge.style.display = canShowLive ? 'inline-flex' : 'none';
         }
 
+        function decorateBlockHtml(rawHtml, showBadge, isTodaySelected) {
+            let html = rawHtml.replace(
+                /<div class="time-header">([\s\S]*?)<\/div>/i,
+                (_, inner) => {
+                    let cleanTimeText = inner.replace(/<[^>]*>/g, '').replace(/LIVE|LATEST|OFFLINE/g, '').replace(/[\s•]+/g, ' ').trim();
+                    let badge = '';
+                    if (showBadge) {
+                        badge = isTodaySelected
+                            ? `<span id="activeDrawLiveBadge" class="header-live-badge"><span class="live-dot"></span> LIVE</span>`
+                            : `<span class="header-latest-badge">LATEST</span>`;
+                    }
+                    return `<div class="time-header">${badge}<span>${cleanTimeText}</span></div>`;
+                }
+            );
+            return html.replace(
+                /<div class="cell"([^>]*)>([\s\S]*?)<\/div>/gi,
+                (_, attrs, numInner) => {
+                    let numText = numInner.replace(/<[^>]*>/g, '').trim();
+                    return `<div class="cell" style="background:${SOFT_CREAM_BG} !important; color:#111111 !important; font-weight:800 !important;">${formatCellNumber(numText)}</div>`;
+                }
+            );
+        }
+
         function processSnapshotData(blocksObj) {
             let todayContainer = document.getElementById('today-container');
             if (!blocksObj || typeof blocksObj !== 'object') blocksObj = {};
@@ -767,34 +842,19 @@
 
             document.getElementById('drawsCounterText').innerText = `Completed: ${keys.length} Draws`;
 
-            let htmlContent = "";
-            keys.forEach((k, idx) => {
-                let blockData = blocksObj[k];
-                let rawHtml = blockData?.html || blockData?.htmlBlock;
+            const parts = [];
+            for (let idx = 0; idx < keys.length; idx++) {
+                const blockData = blocksObj[keys[idx]];
+                const rawHtml = blockData?.html || blockData?.htmlBlock;
                 if (rawHtml) {
-                    let tmp = document.createElement('div'); tmp.innerHTML = rawHtml;
-                    let th = tmp.querySelector('.time-header');
-                    if (th) {
-                        let cleanTimeText = th.innerText.replace(/LIVE|OFFLINE/g, '').replace(/[\s•]+/g, ' ').trim();
-                        if (idx === 0 && isTodaySelected) {
-                            th.innerHTML = `<span id="activeDrawLiveBadge" class="header-live-badge"><span class="live-dot"></span> LIVE</span><span>${cleanTimeText}</span>`;
-                        } else {
-                            th.innerHTML = `<span>${cleanTimeText}</span>`;
-                        }
-                    }
-                    tmp.querySelectorAll('.cell').forEach(cell => {
-                        let numText = cell.innerText.trim();
-                        cell.style.setProperty('background', SOFT_CREAM_BG, 'important');
-                        cell.style.setProperty('color', '#111111', 'important');
-                        cell.style.setProperty('font-weight', '800', 'important');
-                        cell.innerHTML = formatCellNumber(numText);
-                    });
-                    htmlContent += tmp.innerHTML;
+                    parts.push(decorateBlockHtml(rawHtml, idx === 0, isTodaySelected));
                 }
-            });
+            }
 
             requestAnimationFrame(() => {
-                todayContainer.innerHTML = htmlContent || "<div style='text-align:center;color:#aaa;padding:20px;font-weight:900;'>No draws found...</div>";
+                todayContainer.innerHTML = parts.length
+                    ? parts.join('')
+                    : "<div style='text-align:center;color:#aaa;padding:20px;font-weight:900;'>No draws found...</div>";
                 switchSeries(currentSeriesFilter);
                 updateLiveBadgeVisibility();
             });
@@ -821,6 +881,7 @@
 
             activeTodayListenerRef.on('value', snapshot => {
                 globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
+                writeLocalCache(todayKeyPrefix, globalDatabaseCache);
                 let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
                 if (selectedDateVal === getISTDateInputStr()) {
                     processSnapshotData(globalDatabaseCache);
@@ -829,10 +890,7 @@
             });
         }
 
-        function initApp() {
-            const db = firebase.database();
-            db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
-
+        function initApp(db) {
             attachTodayListener(db);
 
             setInterval(() => {
