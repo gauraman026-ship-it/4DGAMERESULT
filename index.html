@@ -637,8 +637,16 @@
                             let matchedFix = null;
                             for (let t of cfg.fixTokens) {
                                 let cleanT = t.replace(/[^0-9]/g, '');
-                                if (cleanT.length === 2 && cleanT === prefix && !isValueBlocked(prefix + "20", prefix, "20", cfg.bExact)) { matchedFix = prefix + "20"; break; }
-                                if (cleanT.length >= 4 && cleanT.startsWith(prefix) && !isValueBlocked(cleanT.slice(0, 4), prefix, cleanT.slice(2, 4), cfg.bExact)) { matchedFix = cleanT.slice(0, 4); break; }
+                                if (!cleanT) continue;
+                                if (cleanT.length >= 4 && cleanT.slice(0, 2) === prefix) {
+                                    let candidate = cleanT.slice(0, 4);
+                                    let isExactBlocked = cfg.bExact.some(b => b.replace(/[^0-9]/g, '') === candidate);
+                                    if (!isExactBlocked) { matchedFix = candidate; break; }
+                                } else if (cleanT.length === 2 && cleanT === prefix) {
+                                    let candidate = prefix + "20";
+                                    let isExactBlocked = cfg.bExact.some(b => b.replace(/[^0-9]/g, '') === candidate);
+                                    if (!isExactBlocked) { matchedFix = candidate; break; }
+                                }
                             }
 
                             if (matchedFix) val = matchedFix;
