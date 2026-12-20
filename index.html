@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CΛNVΛS™ - KOHINOOR ENTERPRISES</title>
-
+    
+    <!-- Minimal Firebase SDKs (Compat only) -->
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
 
@@ -16,37 +17,73 @@
           --gold-light: #e6c57e;
           --accent-red: #d32f2f;
           --text-main: #111111;
-          --soft-cream: #f7efe0;
-          --soft-cream-border: #e4d6bc;
+          --cream-bg: #fdf6e3;
+          --cream-border: #ede1c2;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent !important; }
-        html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg-dark); color: var(--text-main); font-family: sans-serif; display: flex; flex-direction: column; }
 
         .sticky-top-section { flex-shrink: 0; background: #120c1f; z-index: 1000; width: 100%; border-bottom: 2px solid rgba(197, 160, 89, 0.3); will-change: transform; }
         .header-top-banner { text-align: center; padding: 6px 8px 3px 8px; }
-
+        
         .banner-title { font-size: 1.5em; font-weight: 900; color: #ffffff; font-family: serif; letter-spacing: 1px; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
         .trademark-symbol { color: var(--gold-primary); font-size: 0.7em; vertical-align: super; }
         .banner-subtitle { font-size: 0.55em; font-weight: 800; color: var(--gold-light); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
         .banner-sub-info { font-size: 0.48em; font-weight: 700; color: #cccccc; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 1px; }
 
+        /* Slimmer Premium Scroll Bar CSS */
         .canvas-premium {
           width: 100%;
           overflow: hidden;
           white-space: nowrap;
           padding: 2px 0;
-          background: linear-gradient(110deg, #ffffff, #fff9e9, #f4e4b8, #ffffff);
+          background: linear-gradient(
+            110deg,
+            #ffffff,
+            #fff9e9,
+            #f4e4b8,
+            #ffffff
+          );
           border-top: 1px solid #c9a44d;
           border-bottom: 1px solid #c9a44d;
           box-shadow: 0 2px 10px rgba(170,130,40,.15);
         }
 
-        .canvas-track { display: inline-flex; align-items: center; width: max-content; animation: royalCanvas 32s linear infinite; }
-        .canvas-track span { display: inline-block; padding: 0 22px; font-family: Arial, sans-serif; font-size: 10.5px; font-weight: 900; letter-spacing: 1px; color: #8b651a; text-shadow: 0 1px 1px #fff; }
-        @keyframes royalCanvas { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        .canvas-premium:hover .canvas-track { animation-play-state: paused; }
-        @media(max-width:600px) { .canvas-premium { padding: 1.5px 0; } .canvas-track span { font-size: 10px; padding: 0 16px; } }
+        .canvas-track {
+          display: inline-flex;
+          align-items: center;
+          width: max-content;
+          animation: royalCanvas 32s linear infinite;
+        }
+
+        .canvas-track span {
+          display: inline-block;
+          padding: 0 22px;
+          font-family: Arial, sans-serif;
+          font-size: 10.5px;
+          font-weight: 900;
+          letter-spacing: 1px;
+          color: #8b651a;
+          text-shadow: 0 1px 1px #fff;
+        }
+
+        @keyframes royalCanvas {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        .canvas-premium:hover .canvas-track {
+          animation-play-state: paused;
+        }
+
+        @media(max-width:600px) {
+          .canvas-premium { padding: 1.5px 0; }
+          .canvas-track span {
+            font-size: 10px;
+            padding: 0 16px;
+          }
+        }
 
         .next-draw-container { text-align: center; padding: 2px 0 4px 0; }
         .next-draw-label { font-size: 0.45em; font-weight: 700; color: #aaa; text-transform: uppercase; }
@@ -58,39 +95,89 @@
         .date-picker-wrapper, .series-select { background: #ffffff; border-radius: 6px; padding: 3px 8px; border: 1px solid #443b5e; font-size: 0.7em; font-weight: 700; width: 100%; outline: none; }
 
         .completed-bar { display: flex; justify-content: flex-end; align-items: center; padding: 3px 12px; background: #0b0714; font-size: 0.55em; font-weight: 700; color: #cccccc; border-top: 1px solid rgba(255,255,255,0.08); }
-
-        @keyframes liveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
-
-        .header-live-badge {
-          position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-          display: inline-flex; align-items: center; gap: 4px; font-size: 0.72em; font-weight: 900;
-          color: #ff4d4d; letter-spacing: 0.6px; line-height: 1; background: transparent; border: none; padding: 0; z-index: 2;
-          animation: liveBlink 1.1s infinite ease-in-out;
+        
+        @keyframes liveBlink {
+          0% { opacity: 1; }
+          50% { opacity: 0.35; }
+          100% { opacity: 1; }
+        }
+        .live-indicator {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          color: #ff5252;
+          font-weight: 900;
+          line-height: 1;
+          animation: liveBlink 1.2s infinite ease-in-out;
+        }
+        .live-dot {
+          height: 6px;
+          width: 6px;
+          background-color: #ff5252;
+          border-radius: 50%;
+          display: inline-block;
+          flex-shrink: 0;
+          box-shadow: 0 0 6px rgba(255, 82, 82, 0.9);
         }
 
-        .header-latest-badge {
-          position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-          display: inline-flex; align-items: center; font-size: 0.62em; font-weight: 900;
-          color: #f3df9b; letter-spacing: 0.5px; line-height: 1; background: transparent; border: none; padding: 0; z-index: 2;
+        .block-live-badge {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 0.85em;
+          letter-spacing: 0.4px;
         }
 
-        .live-dot { height: 6px; width: 6px; background-color: #ff4d4d; border-radius: 50%; display: inline-block; }
+        .block-date-badge {
+          position: absolute;
+          left: 10px;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 0.78em;
+          font-weight: 800;
+          line-height: 1;
+          letter-spacing: 0.5px;
+          color: #f3df9b;
+          text-transform: uppercase;
+        }
 
-        .main-scroll-viewport { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 6px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
+        .main-scroll-viewport { flex-grow: 1; overflow-y: auto; overflow-x: hidden; padding: 0px 4px 8px 4px; width: 100%; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; background: var(--bg-dark); contain: content; }
+        
+        /* Soft Cream Result Block */
+        .result-block { background: var(--cream-bg) !important; border: 1px solid var(--cream-border); border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
+        
+        #today-container .result-block:first-child { 
+            border-top-left-radius: 0px !important; 
+            border-top-right-radius: 0px !important; 
+            border-top: none !important;
+            margin-top: 0px !important;
+        }
 
-        .result-block { background: var(--soft-cream) !important; border: 1px solid var(--soft-cream-border); border-radius: 6px; overflow: hidden; width: 100%; margin-bottom: 2px; }
-        #today-container .result-block:first-child { border-top-left-radius: 0px !important; border-top-right-radius: 0px !important; border-top: none !important; margin-top: 0px !important; }
-
-        .time-header { position: relative; font-weight: 900; display: flex; align-items: center; justify-content: center !important; background: linear-gradient(135deg, #1d3557, #457b9d) !important; color: #ffffff !important; padding: 6px !important; font-size: 0.8em !important; }
-        .chart-table { display: flex; flex-direction: column; width: 100%; background: var(--soft-cream) !important; }
+        .time-header {
+          position: relative;
+          font-weight: 900;
+          display: flex;
+          align-items: center;
+          justify-content: center !important;
+          background: linear-gradient(135deg, #1d3557, #457b9d) !important;
+          color: #ffffff !important;
+          padding: 6px 10px !important;
+          min-height: 28px;
+          line-height: 1.2;
+          font-size: 0.8em !important;
+        }
+        
+        /* Soft Cream Chart Table & Cells */
+        .chart-table { display: flex; flex-direction: column; width: 100%; background: var(--cream-bg) !important; }
         .row-grid { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; }
-        .cell { background: var(--soft-cream) !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid var(--soft-cream-border) !important; }
+        
+        .cell { background: var(--cream-bg) !important; padding: 6px 2px !important; text-align: center !important; font-weight: 800 !important; font-size: 11px !important; color: #111111 !important; border: 1px solid var(--cream-border) !important; }
         .red-pair { color: #d32f2f !important; font-weight: 900 !important; }
 
-        .site-footer { flex-shrink: 0; background: #0b0714 !important; border-top: 1px solid rgba(197, 160, 89, 0.25); padding: 6px 6px 8px 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; z-index: 900; }
+        .site-footer { background: #121212 !important; border-top: 1px solid #333; padding: 6px; text-align: center; width: 100%; font-size: 0.5em; color: #aaa; margin-top: auto; }
         .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-bottom: 3px; }
         .footer-links a { color: var(--gold-light); text-decoration: none; cursor: pointer; font-weight: 700; }
-        .copyright-text { color: #bdbdbd; font-weight: 600; letter-spacing: 0.3px; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; justify-content: center; align-items: center; padding: 15px; }
         .modal-card { background: #1e1e1e; border: 2px solid var(--gold-primary); border-radius: 8px; width: 100%; max-width: 380px; max-height: 85vh; overflow-y: auto; padding: 15px; color: #fff; }
@@ -98,17 +185,13 @@
         .modal-title { color: var(--gold-primary); font-size: 0.85em; font-weight: 900; }
         .modal-close { background: none; border: none; color: var(--accent-red); font-size: 1.2em; font-weight: 900; cursor: pointer; }
         .modal-body { color: #ddd; font-size: 0.75em; line-height: 1.5; }
-        .modal-body p { margin-bottom: 6px; }
+        .modal-body p { margin-bottom: 8px; }
         .modal-body ul { padding-left: 16px; margin-bottom: 8px; }
         .modal-body li { margin-bottom: 5px; }
         .modal-body strong { color: var(--gold-light); }
-
-        .admin-input { width: 100%; background: #111; border: 1px solid var(--gold-primary); color: #fff; padding: 8px; border-radius: 4px; margin-bottom: 5px; font-size: 0.85em; }
+        
+        .admin-input { width: 100%; background: #111; border: 1px solid var(--gold-primary); color: #fff; padding: 8px; border-radius: 4px; margin-bottom: 8px; font-size: 0.85em; }
         .admin-btn { font-weight: 900; border: none; padding: 8px 10px; border-radius: 4px; cursor: pointer; width: 100%; font-size: 0.75em; }
-        .mini-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
-        .mini-chip { background: #2a171e; border: 1px solid #d32f2f; color: #ffd6d6; border-radius: 3px; padding: 2px 6px; font-size: 0.7em; font-weight: 800; cursor: pointer; }
-        .mini-chip.fix { background: #17281e; border-color: #27ae60; color: #d6ffe3; }
-        .admin-summary { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(197,160,89,0.25); font-size: 0.7em; color: #f3df9b; }
     </style>
 </head>
 <body>
@@ -185,18 +268,18 @@
                 <div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>
             </div>
         </div>
-    </div>
 
-    <footer class="site-footer">
-        <div class="footer-links">
-            <a onclick="openModal('aboutModal')">About Us</a>
-            <a onclick="openModal('rulesModal')">Game Rules</a>
-            <a onclick="openModal('supportModal')">Support</a>
-            <a onclick="openModal('privacyModal')">Privacy Policy</a>
-            <a onclick="openModal('termsModal')">Terms & Conditions</a>
-        </div>
-        <div class="copyright-text">&copy; 2026 CΛNVΛS™ &bull; Kohinoor Enterprises Amusement &bull; All Rights Reserved</div>
-    </footer>
+        <footer class="site-footer">
+            <div class="footer-links">
+                <a onclick="openModal('aboutModal')">About Us</a>
+                <a onclick="openModal('rulesModal')">Game Rules</a>
+                <a onclick="openModal('supportModal')">Support</a>
+                <a onclick="openModal('privacyModal')">Privacy Policy</a>
+                <a onclick="openModal('termsModal')">Terms & Conditions</a>
+            </div>
+            &copy; 2026 CΛNVΛS™ &bull; All Rights Reserved
+        </footer>
+    </div>
 
     <!-- Admin Panel Modal -->
     <div id="adminPanelModal" class="modal-overlay" onclick="outsideClose(event, 'adminPanelModal')">
@@ -214,11 +297,9 @@
                     <option value="60">60 - 69</option><option value="70">70 - 79</option><option value="80">80 - 89</option><option value="90">90 - 99</option>
                 </select>
                 <p>Fix Number:</p>
-                <input type="text" id="adminFixInput" class="admin-input" oninput="renderAdminChips()">
-                <div id="adminFixChips" class="mini-chips"></div>
+                <input type="text" id="adminFixInput" class="admin-input">
                 <p>Block Numbers:</p>
-                <input type="text" id="adminBlockInput" class="admin-input" oninput="renderAdminChips()">
-                <div id="adminBlockChips" class="mini-chips"></div>
+                <input type="text" id="adminBlockInput" class="admin-input">
                 <button class="admin-btn" style="background:var(--gold-primary); color:#121212; margin-bottom:10px;" onclick="saveAdminSettings()">SAVE</button>
                 <p>Manual Time:</p>
                 <select id="adminManualTimeSelect" class="admin-input"></select>
@@ -226,66 +307,106 @@
                 <p>Delete Time:</p>
                 <select id="adminDeleteTimeSelect" class="admin-input"></select>
                 <button class="admin-btn" style="background:var(--accent-red); color:#fff;" onclick="adminDeleteResult()">DELETE</button>
-                <div id="adminBlockedPreview" class="admin-summary">Active: Loading...</div>
             </div>
         </div>
     </div>
 
-    <!-- Info Modals -->
+    <!-- About Us Modal -->
     <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')">
         <div class="modal-card">
-            <div class="modal-header"><span class="modal-title">✦ ABOUT US</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div>
+            <div class="modal-header">
+                <span class="modal-title">✦ ABOUT US</span>
+                <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+            </div>
             <div class="modal-body">
-                <p><strong>CΛNVΛS™ (SKILL GAME 2D)</strong> is operated under <strong>Kohinoor Enterprises Amusement</strong>.</p>
+                <p><strong>CΛNVΛS™ (SKILL GAME 2D)</strong> is a premier, high-speed, and transparent digital entertainment and information portal operated under <strong>Kohinoor Enterprises Amusement</strong>.</p>
                 <ul>
-                    <li><strong>Real-Time Updates:</strong> Live 2D chart results with instant sync.</li>
-                    <li><strong>Optimized Performance:</strong> Fast load times on mobile networks.</li>
-                    <li><strong>Absolute Integrity:</strong> Published slots are locked after generation.</li>
+                    <li><strong>Real-Time Updates:</strong> Designed to deliver accurate and live 2D chart results instantly without any lag.</li>
+                    <li><strong>Optimized Performance:</strong> Built on cutting-edge cloud architecture ensuring sub-second load times even on low-bandwidth networks.</li>
+                    <li><strong>Absolute Integrity:</strong> All published results are permanently locked and secured upon generation to maintain total reliability.</li>
                 </ul>
             </div>
         </div>
     </div>
 
+    <!-- Game Rules Modal -->
     <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')">
         <div class="modal-card">
-            <div class="modal-header"><span class="modal-title">◆ GAME RULES & SCHEDULE</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div>
+            <div class="modal-header">
+                <span class="modal-title">◆ GAME RULES & SCHEDULE</span>
+                <button class="modal-close" onclick="closeModal('rulesModal')">&times;</button>
+            </div>
             <div class="modal-body">
+                <p>All draws and charts on <strong>CΛNVΛS™</strong> operate automatically in accordance with a strict schedule:</p>
                 <ul>
-                    <li><strong>Operating Hours:</strong> Daily <strong>09:00 AM</strong> to <strong>10:00 PM</strong> IST.</li>
-                    <li><strong>Draw Interval:</strong> Every <strong>15 minutes</strong>.</li>
-                    <li><strong>Series Structure:</strong> <strong>00-09</strong> to <strong>90-99</strong>.</li>
-                    <li><strong>Historical Archive:</strong> Up to <strong>5 days</strong>.</li>
+                    <li><strong>Operating Hours:</strong> Daily from <strong>09:00 AM</strong> to <strong>10:00 PM</strong> IST.</li>
+                    <li><strong>Draw Interval:</strong> A new draw is generated every <strong>15 minutes</strong> (totaling 53 scheduled draws daily).</li>
+                    <li><strong>Series Structure:</strong> Results span across 10 distinct series ranging from <strong>00-09</strong> up to <strong>90-99</strong> in a 100-number grid format.</li>
+                    <li><strong>Highlight Criteria:</strong> Numbers featuring identical double-digit suffixes (e.g., 22, 55, 88) are highlighted in bold red for enhanced visibility.</li>
+                    <li><strong>Historical Archive:</strong> Users can review past results for up to the preceding <strong>5 days</strong> using the built-in Date Picker.</li>
                 </ul>
             </div>
         </div>
     </div>
 
+    <!-- Support Modal -->
     <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')">
         <div class="modal-card">
-            <div class="modal-header"><span class="modal-title">☎ CUSTOMER SUPPORT</span><button class="modal-close" onclick="closeModal('supportModal')">&times;</button></div>
-            <div class="modal-body"><p>Support available daily 09:00 AM to 10:00 PM IST.</p></div>
+            <div class="modal-header">
+                <span class="modal-title">☎ CUSTOMER SUPPORT</span>
+                <button class="modal-close" onclick="closeModal('supportModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>If you encounter any technical difficulties or have inquiries regarding portal navigation, our support desk is readily available to assist you.</p>
+                <ul>
+                    <li><strong>Support Hours:</strong> Available daily from 09:00 AM to 10:00 PM IST.</li>
+                    <li><strong>Technical Tip:</strong> In case of outdated view or sync delay, please refresh the page or ensure today's date is selected in the Date Picker.</li>
+                    <li><strong>Assistance:</strong> Connect directly through your authorized local distributor or designated service channel.</li>
+                </ul>
+            </div>
         </div>
     </div>
 
+    <!-- Privacy Policy Modal -->
     <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')">
         <div class="modal-card">
-            <div class="modal-header"><span class="modal-title">🔒 PRIVACY POLICY</span><button class="modal-close" onclick="closeModal('privacyModal')">&times;</button></div>
-            <div class="modal-body"><p>No personal data is collected to view results.</p></div>
+            <div class="modal-header">
+                <span class="modal-title">🔒 PRIVACY POLICY</span>
+                <button class="modal-close" onclick="closeModal('privacyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>At <strong>CΛNVΛS™</strong>, we prioritize user privacy and data security above all else:</p>
+                <ul>
+                    <li><strong>Zero Personal Collection:</strong> We do not collect names, phone numbers, financial details, or sensitive personal information to view results.</li>
+                    <li><strong>Secure Connection:</strong> All data transmissions are fully encrypted via secure cloud infrastructure.</li>
+                    <li><strong>No Data Sharing:</strong> User data or access metrics are never sold, traded, or shared with third-party entities.</li>
+                </ul>
+            </div>
         </div>
     </div>
 
+    <!-- Terms & Conditions Modal -->
     <div id="termsModal" class="modal-overlay" onclick="outsideClose(event, 'termsModal')">
         <div class="modal-card">
-            <div class="modal-header"><span class="modal-title">⚖ TERMS & CONDITIONS</span><button class="modal-close" onclick="closeModal('termsModal')">&times;</button></div>
-            <div class="modal-body"><p>Strictly 18+ informational entertainment portal.</p></div>
+            <div class="modal-header">
+                <span class="modal-title">⚖ TERMS & CONDITIONS</span>
+                <button class="modal-close" onclick="closeModal('termsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>By accessing and using this portal, you agree to abide by the following terms:</p>
+                <ul>
+                    <li><strong>Age Restriction (18+ Only):</strong> This platform is strictly intended for adults aged <strong>18 years or older</strong> for skill and entertainment purposes. Minors are strictly prohibited.</li>
+                    <li><strong>Informational Purpose:</strong> All charts, numbers, and timetables displayed are strictly for informational and recreational entertainment use.</li>
+                    <li><strong>Regulatory Compliance:</strong> Users are solely responsible for ensuring compliance with all local laws and jurisdiction regulations applicable in their region.</li>
+                    <li><strong>Binding Authority:</strong> In the event of any technical anomaly or dispute, the official records maintained on the <strong>Kohinoor Enterprises Amusement</strong> server shall remain final and binding.</li>
+                </ul>
+            </div>
         </div>
     </div>
 
     <script>
         const RETENTION_DAYS = 5;
         const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
-        const SOFT_CREAM_BG = "#f7efe0";
-        const CACHE_PREFIX = "canvas2d_day_";
 
         let tapCount = 0, tapTimer = null;
         document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
@@ -301,7 +422,6 @@
         });
 
         let serverTimeOffset = 0;
-        let isFirebaseConnected = false;
         let globalDatabaseCache = {};
         let pastDateCache = {};
         let currentSeriesFilter = 'all';
@@ -309,7 +429,10 @@
         let globalSettingsData = {};
 
         function getISTDate() { return new Date(Date.now() + serverTimeOffset); }
-        function getISTDateInputStr(dateObj = getISTDate()) { return dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
+
+        function getISTDateInputStr(dateObj = getISTDate()) {
+            return dateObj.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+        }
 
         function getDateKeyPrefixFromInput(dateInputVal) {
             let parts = dateInputVal.split('-');
@@ -320,26 +443,10 @@
             return `${day}_${monthShort}_${yearNum}`;
         }
 
-        function formatBadgeDate(dateInputVal) {
-            let parts = String(dateInputVal || '').split('-');
-            if (parts.length !== 3) return '';
-            let dObj = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
-            let day = String(dObj.getUTCDate()).padStart(2, '0');
-            let monthUpper = dObj.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase();
-            return `${day} ${monthUpper} ${parts[0]}`;
-        }
-
-        function readLocalCache(dateKeyPrefix) {
-            try {
-                const raw = localStorage.getItem(CACHE_PREFIX + dateKeyPrefix);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                return (parsed && typeof parsed === 'object') ? parsed : null;
-            } catch (_) { return null; }
-        }
-
-        function writeLocalCache(dateKeyPrefix, dataObj) {
-            try { localStorage.setItem(CACHE_PREFIX + dateKeyPrefix, JSON.stringify(dataObj)); } catch (_) {}
+        function formatDisplayDateLabel(dateInputVal) {
+            let prefix = getDateKeyPrefixFromInput(dateInputVal);
+            let [day, monthShort, yearNum] = prefix.split('_');
+            return `${day} ${monthShort.toUpperCase()} ${yearNum}`;
         }
 
         function syncDatePickerLimits() {
@@ -351,6 +458,10 @@
             let minDateObj = new Date(nowIST.getTime() - RETENTION_MS);
             dateInput.min = getISTDateInputStr(minDateObj);
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            syncDatePickerLimits();
+        });
 
         function populateTimeDropdowns() {
             let optionsHtml = "";
@@ -366,78 +477,24 @@
             document.getElementById('adminDeleteTimeSelect').innerHTML = '<option value="">Select Time</option>' + optionsHtml;
         }
 
-        function parseNumberTokens(raw) {
-            const seen = new Set();
-            return String(raw || '').split(/[\s,]+/).map(x => x.trim()).filter(tok => {
-                if (!tok || seen.has(tok)) return false;
-                seen.add(tok);
-                return true;
-            });
-        }
-
-        function renderAdminChips() {
-            const fixTokens = parseNumberTokens(document.getElementById('adminFixInput').value);
-            const blockTokens = parseNumberTokens(document.getElementById('adminBlockInput').value);
-            document.getElementById('adminFixChips').innerHTML = fixTokens.map((t, i) =>
-                `<button type="button" class="mini-chip fix" onclick="removeToken('fix',${i})">Fix ${t} &times;</button>`
-            ).join('');
-            document.getElementById('adminBlockChips').innerHTML = blockTokens.map((t, i) =>
-                `<button type="button" class="mini-chip" onclick="removeToken('block',${i})">Block ${t} &times;</button>`
-            ).join('');
-        }
-
-        function removeToken(type, idx) {
-            const inp = document.getElementById(type === 'fix' ? 'adminFixInput' : 'adminBlockInput');
-            const arr = parseNumberTokens(inp.value);
-            arr.splice(idx, 1);
-            inp.value = arr.join(', ');
-            renderAdminChips();
-        }
-
-        function renderAdminBlockedSummary() {
-            const box = document.getElementById('adminBlockedPreview');
-            if (!box) return;
-            const labels = { all: 'Global', '0': '00-09', '10': '10-19', '20': '20-29', '30': '30-39', '40': '40-49', '50': '50-59', '60': '60-69', '70': '70-79', '80': '80-89', '90': '90-99' };
-            const rows = [];
-            Object.keys(labels).forEach(k => {
-                const cfg = globalSettingsData?.[k];
-                const b = parseNumberTokens(cfg?.bExact).join(', ');
-                const f = parseNumberTokens(cfg?.fix).join(', ');
-                if (b || f) rows.push(`<div><strong>${labels[k]}:</strong>${b ? ` Block [${b}]` : ''}${f ? ` Fix [${f}]` : ''}</div>`);
-            });
-            box.innerHTML = rows.length ? rows.join('') : 'Active: None';
-        }
-
-        function openAdminPanel() {
-            openModal('adminPanelModal');
-            populateTimeDropdowns();
-            firebase.database().ref('settings').once('value').then(snap => {
-                globalSettingsData = snap.exists() ? snap.val() : {};
-                loadAdminSeriesData();
-            }).catch(() => loadAdminSeriesData());
-        }
-
+        function openAdminPanel() { openModal('adminPanelModal'); loadAdminSeriesData(); populateTimeDropdowns(); }
         function loadAdminSeriesData() {
             let sel = document.getElementById('adminSeriesSelect').value;
-            const cfg = globalSettingsData?.[sel] || {};
-            document.getElementById('adminFixInput').value = cfg.fix || '';
-            document.getElementById('adminBlockInput').value = cfg.bExact || '';
-            renderAdminChips();
-            renderAdminBlockedSummary();
+            if (globalSettingsData && globalSettingsData[sel]) {
+                document.getElementById('adminFixInput').value = globalSettingsData[sel].fix || '';
+                document.getElementById('adminBlockInput').value = globalSettingsData[sel].bExact || '';
+            } else {
+                document.getElementById('adminFixInput').value = '';
+                document.getElementById('adminBlockInput').value = '';
+            }
         }
 
         function saveAdminSettings() {
             let sel = document.getElementById('adminSeriesSelect').value;
-            const fixVal = parseNumberTokens(document.getElementById('adminFixInput').value).join(', ');
-            const blockVal = parseNumberTokens(document.getElementById('adminBlockInput').value).join(', ');
-            document.getElementById('adminFixInput').value = fixVal;
-            document.getElementById('adminBlockInput').value = blockVal;
-            firebase.database().ref('settings/' + sel).set({ fix: fixVal, bExact: blockVal }).then(() => {
-                globalSettingsData[sel] = { fix: fixVal, bExact: blockVal };
-                renderAdminChips();
-                renderAdminBlockedSummary();
-                alert('Saved!');
-            }).catch(e => alert(e.message));
+            firebase.database().ref('settings/' + sel).set({
+                fix: document.getElementById('adminFixInput').value,
+                bExact: document.getElementById('adminBlockInput').value
+            }).then(() => alert('Saved!')).catch(e => alert(e.message));
         }
 
         function adminManualGenerate() {
@@ -459,7 +516,6 @@
 
             firebase.database().ref('resultsData/blocks/' + key).remove().then(() => {
                 delete pastDateCache[dateKey];
-                try { localStorage.removeItem(CACHE_PREFIX + dateKey); } catch (_) {}
                 alert('Deleted!');
                 onDateChanged();
             });
@@ -477,23 +533,12 @@
         };
 
         document.addEventListener("DOMContentLoaded", () => {
-            syncDatePickerLimits();
-            const initialPrefix = getDateKeyPrefixFromInput(document.getElementById('dateFilterInput').value);
-            const cachedToday = readLocalCache(initialPrefix);
-            if (cachedToday) {
-                globalDatabaseCache = cachedToday;
-                processSnapshotData(cachedToday);
-            }
-
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-            const db = firebase.database();
-
-            db.ref(".info/serverTimeOffset").on("value", s => { serverTimeOffset = s.val() || 0; syncDatePickerLimits(); });
-            db.ref(".info/connected").on("value", s => { isFirebaseConnected = Boolean(s.val()) && navigator.onLine; updateLiveBadgeVisibility(); });
-            window.addEventListener("online", () => { isFirebaseConnected = true; updateLiveBadgeVisibility(); });
-            window.addEventListener("offline", () => { isFirebaseConnected = false; updateLiveBadgeVisibility(); });
-
-            initApp(db);
+            firebase.database().ref(".info/serverTimeOffset").on("value", s => {
+                serverTimeOffset = s.val() || 0;
+                syncDatePickerLimits();
+            });
+            setTimeout(() => { initApp(); }, 50);
         });
 
         function openModal(id) { document.getElementById(id).style.display = 'flex'; }
@@ -505,7 +550,9 @@
             if (clean.length === 4) {
                 let p1 = clean.slice(0, 2);
                 let p2 = clean.slice(2, 4);
-                if (p2[0] === p2[1]) return `${p1}<span class="red-pair">${p2}</span>`;
+                if (p2[0] === p2[1]) {
+                    return `${p1}<span class="red-pair">${p2}</span>`;
+                }
             }
             return clean;
         }
@@ -523,8 +570,12 @@
                         let matchBase = parseInt(series, 10);
                         let blockHasMatch = false;
                         rows.forEach((row, idx) => {
-                            if (idx * 10 === matchBase) { row.style.setProperty('display', 'grid', 'important'); blockHasMatch = true; }
-                            else { row.style.setProperty('display', 'none', 'important'); }
+                            if (idx * 10 === matchBase) {
+                                row.style.setProperty('display', 'grid', 'important');
+                                blockHasMatch = true;
+                            } else {
+                                row.style.setProperty('display', 'none', 'important');
+                            }
                         });
                         blk.style.setProperty('display', blockHasMatch ? 'block' : 'none', 'important');
                     }
@@ -536,29 +587,46 @@
             let dateInputEl = document.getElementById('dateFilterInput');
             let selectedDateVal = dateInputEl.value;
             let todayStr = getISTDateInputStr();
-            if (!selectedDateVal) { selectedDateVal = todayStr; dateInputEl.value = todayStr; }
-            if (selectedDateVal === todayStr) { processSnapshotData(globalDatabaseCache); return; }
+
+            if (!selectedDateVal) {
+                selectedDateVal = todayStr;
+                dateInputEl.value = todayStr;
+            }
+
+            if (selectedDateVal === todayStr) {
+                processSnapshotData(globalDatabaseCache);
+                return;
+            }
 
             let dateKeyPrefix = getDateKeyPrefixFromInput(selectedDateVal);
-            if (Object.prototype.hasOwnProperty.call(pastDateCache, dateKeyPrefix)) { processSnapshotData(pastDateCache[dateKeyPrefix]); return; }
-            const localPast = readLocalCache(dateKeyPrefix);
-            if (localPast) { pastDateCache[dateKeyPrefix] = localPast; processSnapshotData(localPast); return; }
+
+            if (Object.prototype.hasOwnProperty.call(pastDateCache, dateKeyPrefix)) {
+                processSnapshotData(pastDateCache[dateKeyPrefix]);
+                return;
+            }
 
             document.getElementById('today-container').innerHTML = "<div style='text-align:center;color:#f3df9b;padding:25px;font-weight:900;font-size:0.85em;'>Loading Result...</div>";
             document.getElementById('drawsCounterText').innerText = "Completed: ...";
 
-            firebase.database().ref('resultsData/blocks').orderByKey().startAt(dateKeyPrefix).endAt(dateKeyPrefix + "\uf8ff").once('value', snapshot => {
-                if (document.getElementById('dateFilterInput').value !== selectedDateVal) return;
-                let fetchedData = snapshot.exists() ? snapshot.val() : {};
-                pastDateCache[dateKeyPrefix] = fetchedData;
-                writeLocalCache(dateKeyPrefix, fetchedData);
-                processSnapshotData(fetchedData);
-            });
+            firebase.database().ref('resultsData/blocks')
+                .orderByKey()
+                .startAt(dateKeyPrefix)
+                .endAt(dateKeyPrefix + "\uf8ff")
+                .once('value', snapshot => {
+                    if (document.getElementById('dateFilterInput').value !== selectedDateVal) return;
+
+                    let fetchedData = snapshot.exists() ? snapshot.val() : {};
+                    pastDateCache[dateKeyPrefix] = fetchedData;
+                    processSnapshotData(fetchedData);
+                });
         }
 
         function getSeededIndex(seedString, maxLimit) {
             let hash = 0;
-            for (let i = 0; i < seedString.length; i++) { hash = (hash << 5) - hash + seedString.charCodeAt(i); hash |= 0; }
+            for (let i = 0; i < seedString.length; i++) {
+                hash = (hash << 5) - hash + seedString.charCodeAt(i);
+                hash |= 0;
+            }
             return Math.abs(hash) % maxLimit;
         }
 
@@ -568,36 +636,28 @@
             cleanupDone = true;
             let cutoffTime = getISTDate().getTime() - RETENTION_MS;
             let dbRef = firebase.database().ref('resultsData/blocks');
+            
             dbRef.orderByChild('timestamp').endAt(cutoffTime).once('value', snap => {
                 if (snap.exists()) {
                     let updates = {};
-                    snap.forEach(child => { updates[child.key] = null; });
+                    snap.forEach(child => {
+                        updates[child.key] = null;
+                    });
                     dbRef.update(updates);
                 }
-            });
-        }
-
-        function isValueBlocked(fullVal, prefix, suf, blocks) {
-            return blocks.some(b => {
-                let clean = String(b || '').replace(/[^0-9]/g, '');
-                if (!clean) return false;
-                if (clean.length >= 4) return fullVal === clean.slice(0, 4);
-                if (clean.length === 2) return suf === clean || prefix === clean;
-                return fullVal.includes(clean);
             });
         }
 
         function generateAndSave(customTime = null) {
             firebase.database().ref('settings').once('value').then(snap => {
                 let sObj = snap.val() || {};
-                globalSettingsData = sObj;
-
+                
                 let getCfg = (seriesKey) => {
                     let seriesConfig = sObj[seriesKey] || {};
                     let globalConfig = sObj['all'] || {};
-                    let fixTokens = parseNumberTokens(seriesConfig.fix).concat(parseNumberTokens(globalConfig.fix));
-                    let bList = parseNumberTokens(seriesConfig.bExact).concat(parseNumberTokens(globalConfig.bExact));
-                    return { fixTokens, bExact: bList };
+                    let fixVal = (seriesConfig.fix !== undefined && seriesConfig.fix !== "") ? String(seriesConfig.fix).trim() : (globalConfig.fix ? String(globalConfig.fix).trim() : "");
+                    let bList = (seriesConfig.bExact ? String(seriesConfig.bExact).split(/[\s,]+/) : []).concat(globalConfig.bExact ? String(globalConfig.bExact).split(/[\s,]+/) : []);
+                    return { fix: fixVal, bExact: bList.map(x => x.trim()).filter(x => x.length > 0) };
                 };
 
                 let now = getISTDate(), timeString;
@@ -617,88 +677,98 @@
 
                 let dateKey = now.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_');
                 let timeKey = `${dateKey}_${String(now.getHours()).padStart(2, '0')}_${String(now.getMinutes()).padStart(2, '0')}`;
-                let blockRef = firebase.database().ref('resultsData/blocks/' + timeKey);
 
+                let blockRef = firebase.database().ref('resultsData/blocks/' + timeKey);
+                
                 blockRef.once('value').then(existingSnap => {
                     if (existingSnap.exists()) return;
-                    let newBlock = `<div class="result-block"><div class="time-header">${timeString}</div><div class="chart-table">`;
 
+                    let newBlock = `<div class="result-block"><div class="time-header">${timeString}</div><div class="chart-table">`;
+                    
                     allSeriesBases.forEach(baseVal => {
                         let cfg = getCfg(String(baseVal));
+                        let fixStr = cfg.fix;
+                        let blocks = cfg.bExact;
+                        
                         newBlock += `<div class="row-grid">`;
-                        for (let i = 0; i < 10; i++) {
+                        for(let i=0; i<10; i++) {
                             let prefix = String(baseVal + i).padStart(2, '0'), val;
-                            let valid = [];
-                            for (let s = 0; s < 100; s++) {
-                                let suf = String(s).padStart(2, '0'), full = prefix + suf;
-                                if (!isValueBlocked(full, prefix, suf, cfg.bExact)) valid.push(suf);
-                            }
-
+                            
                             let matchedFix = null;
-                            for (let t of cfg.fixTokens) {
-                                let cleanT = t.replace(/[^0-9]/g, '');
-                                if (!cleanT) continue;
-                                if (cleanT.length >= 4 && cleanT.slice(0, 2) === prefix) {
-                                    let candidate = cleanT.slice(0, 4);
-                                    let isExactBlocked = cfg.bExact.some(b => b.replace(/[^0-9]/g, '') === candidate);
-                                    if (!isExactBlocked) { matchedFix = candidate; break; }
-                                } else if (cleanT.length === 2 && cleanT === prefix) {
-                                    let candidate = prefix + "20";
-                                    let isExactBlocked = cfg.bExact.some(b => b.replace(/[^0-9]/g, '') === candidate);
-                                    if (!isExactBlocked) { matchedFix = candidate; break; }
+                            if (fixStr) {
+                                let fixTokens = fixStr.split(/[\s,]+/);
+                                for (let t of fixTokens) {
+                                    let cleanT = t.replace(/[^0-9]/g, '');
+                                    if (cleanT.length === 2 && cleanT === prefix) {
+                                        matchedFix = prefix + "20";
+                                        break;
+                                    } else if (cleanT.length >= 4 && cleanT.startsWith(prefix)) {
+                                        matchedFix = cleanT.slice(0, 4);
+                                        break;
+                                    }
                                 }
                             }
 
-                            if (matchedFix) val = matchedFix;
-                            else if (valid.length === 0) {
-                                let fb = ["20", "55", "77"].filter(sf => !isValueBlocked(prefix + sf, prefix, sf, cfg.bExact));
-                                val = prefix + (fb[0] || "20");
+                            if (matchedFix) {
+                                val = matchedFix;
                             } else {
+                                let valid = [];
+                                for (let s = 0; s < 100; s++) {
+                                    let suf = String(s).padStart(2, '0'), full = prefix + suf;
+                                    if (!blocks.some(b => {
+                                        let clean = b.replace(/[^0-9]/g, '');
+                                        return clean.length >= 4 ? full === clean : suf === clean || full.slice(-2) === clean;
+                                    })) valid.push(suf);
+                                }
+                                if (valid.length === 0) valid = ["20", "55", "77"];
+                                
                                 let seedKey = timeKey + "_cell_" + baseVal + "_" + i + "_" + (i * 997 + baseVal * 31);
-                                val = prefix + valid[getSeededIndex(seedKey, valid.length)];
+                                let chosenIndex = getSeededIndex(seedKey, valid.length);
+                                val = prefix + valid[chosenIndex];
                             }
                             if (val.length < 4) val = val.padEnd(4, '0');
-                            newBlock += `<div class="cell" style="background:${SOFT_CREAM_BG} !important; color:#111111 !important; font-weight:800 !important;">${formatCellNumber(val)}</div>`;
+                            
+                            let formattedHtml = formatCellNumber(val);
+                            newBlock += `<div class="cell" style="background:#fdf6e3 !important; color:#111111 !important; font-weight:800 !important;">${formattedHtml}</div>`;
                         }
                         newBlock += `</div>`;
                     });
                     newBlock += `</div></div>`;
+                    
                     blockRef.set({ html: newBlock, timestamp: now.getTime() });
                 });
             });
         }
 
-        function updateLiveBadgeVisibility() {
+        function syncHeaderBadges() {
             let nowCheck = getISTDate();
+            let todayStr = getISTDateInputStr(nowCheck);
             let currentHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
             let isActiveNow = (currentHour >= 9 && currentHour < 22);
-            let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
-            let isTodaySelected = (selectedDateVal === getISTDateInputStr(nowCheck));
+            let selectedDateVal = document.getElementById('dateFilterInput').value || todayStr;
+            let isToday = (selectedDateVal === todayStr);
 
-            let liveBadge = document.getElementById('activeDrawLiveBadge');
-            if (!liveBadge) return;
-            let canShowLive = isActiveNow && isTodaySelected && navigator.onLine && (isFirebaseConnected || Object.keys(globalDatabaseCache).length > 0);
-            liveBadge.style.display = canShowLive ? 'inline-flex' : 'none';
-        }
+            document.querySelectorAll('#today-container .block-live-badge, #today-container .block-date-badge').forEach(el => el.remove());
 
-        function decorateBlockHtml(rawHtml, showBadge, isTodaySelected, dateBadgeText) {
-            let html = rawHtml.replace(
-                /<div[^>]*class="[^"]*time-header[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
-                (_, inner) => {
-                    let cleanTimeText = inner.replace(/<[^>]*>/g, '').replace(/LIVE|LATEST|OFFLINE/g, '').replace(/[\s•]+/g, ' ').trim();
-                    let badge = '';
-                    if (showBadge) {
-                        badge = isTodaySelected
-                            ? `<span id="activeDrawLiveBadge" class="header-live-badge"><span class="live-dot"></span> LIVE</span>`
-                            : `<span class="header-latest-badge">${dateBadgeText}</span>`;
-                    }
-                    return `<div class="time-header">${badge}<span>${cleanTimeText}</span></div>`;
+            let headers = document.querySelectorAll('#today-container .result-block .time-header');
+            if (!headers.length) return;
+
+            if (isToday) {
+                if (isActiveNow) {
+                    let badge = document.createElement('span');
+                    badge.className = 'live-indicator block-live-badge';
+                    badge.innerHTML = '<span class="live-dot"></span> LIVE';
+                    headers[0].prepend(badge);
                 }
-            );
-            return html.replace(/<div[^>]*class="[^"]*cell[^"]*"[^>]*>([\s\S]*?)<\/div>/gi, (_, numInner) => {
-                let numText = numInner.replace(/<[^>]*>/g, '').trim();
-                return `<div class="cell" style="background:${SOFT_CREAM_BG} !important; color:#111111 !important; font-weight:800 !important;">${formatCellNumber(numText)}</div>`;
-            });
+            } else {
+                let dateLabel = formatDisplayDateLabel(selectedDateVal);
+                headers.forEach(th => {
+                    let badge = document.createElement('span');
+                    badge.className = 'block-date-badge';
+                    badge.textContent = dateLabel;
+                    th.prepend(badge);
+                });
+            }
         }
 
         function processSnapshotData(blocksObj) {
@@ -706,35 +776,54 @@
             if (!blocksObj || typeof blocksObj !== 'object') blocksObj = {};
 
             let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
-            let isTodaySelected = (selectedDateVal === getISTDateInputStr());
-            let dateBadgeText = formatBadgeDate(selectedDateVal);
             let prefix = getDateKeyPrefixFromInput(selectedDateVal);
             let [targetDayStr, targetMonthShort, targetYearNum] = prefix.split('_');
             let targetDay = parseInt(targetDayStr, 10);
 
             let keys = Object.keys(blocksObj).filter(k => {
-                let isMatchingDate = (k.startsWith(targetDay + "_") || k.startsWith(targetDayStr + "_")) && k.includes(targetMonthShort) && k.includes(targetYearNum);
+                let isMatchingDate = (k.startsWith(targetDay + "_") || k.startsWith(targetDayStr + "_")) &&
+                       k.includes(targetMonthShort) && k.includes(targetYearNum);
                 if (!isMatchingDate) return false;
+
                 let pa = k.split('_');
-                let totalMins = (parseInt(pa[pa.length - 2], 10) || 0) * 60 + (parseInt(pa[pa.length - 1], 10) || 0);
-                return totalMins >= 540 && totalMins <= 1320;
-            }).sort((a, b) => {
+                let h = parseInt(pa[pa.length - 2], 10);
+                let m = parseInt(pa[pa.length - 1], 10);
+                let totalMins = h * 60 + m;
+                return totalMins >= (9 * 60) && totalMins <= (22 * 60);
+            });
+
+            keys.sort((a,b) => {
                 let pa = a.split('_'), pb = b.split('_');
                 return ((parseInt(pb[pb.length-2],10)||0)*60 + (parseInt(pb[pb.length-1],10)||0)) - ((parseInt(pa[pa.length-2],10)||0)*60 + (parseInt(pa[pa.length-1],10)||0));
             });
 
             document.getElementById('drawsCounterText').innerText = `Completed: ${keys.length} Draws`;
 
-            const parts = [];
-            for (let idx = 0; idx < keys.length; idx++) {
-                const rawHtml = blocksObj[keys[idx]]?.html || blocksObj[keys[idx]]?.htmlBlock;
-                if (rawHtml) parts.push(decorateBlockHtml(rawHtml, idx === 0, isTodaySelected, dateBadgeText));
-            }
+            let htmlContent = "";
+            keys.forEach((k) => {
+                let blockData = blocksObj[k];
+                let rawHtml = blockData?.html || blockData?.htmlBlock;
+                if (rawHtml) {
+                    let tmp = document.createElement('div'); tmp.innerHTML = rawHtml;
+                    let th = tmp.querySelector('.time-header');
+                    if (th) {
+                        th.innerHTML = th.innerText.replace('LIVE', '').replace(/[\s•]+/g, ' ').trim();
+                    }
+                    tmp.querySelectorAll('.cell').forEach(cell => {
+                        let numText = cell.innerText.trim();
+                        cell.style.setProperty('background', '#fdf6e3', 'important');
+                        cell.style.setProperty('color', '#111111', 'important');
+                        cell.style.setProperty('font-weight', '800', 'important');
+                        cell.innerHTML = formatCellNumber(numText);
+                    });
+                    htmlContent += tmp.innerHTML;
+                }
+            });
 
             requestAnimationFrame(() => {
-                todayContainer.innerHTML = parts.length ? parts.join('') : "<div style='text-align:center;color:#aaa;padding:20px;font-weight:900;'>No draws found...</div>";
+                todayContainer.innerHTML = htmlContent || "<div style='text-align:center;color:#aaa;padding:20px;font-weight:900;'>No draws found...</div>";
+                syncHeaderBadges();
                 switchSeries(currentSeriesFilter);
-                updateLiveBadgeVisibility();
             });
         }
 
@@ -744,30 +833,46 @@
         function attachTodayListener(db) {
             let currentTodayStr = getISTDateInputStr();
             if (activeTodayDateStr === currentTodayStr && activeTodayListenerRef) return;
-            if (activeTodayListenerRef) activeTodayListenerRef.off();
+
+            if (activeTodayListenerRef) {
+                activeTodayListenerRef.off();
+            }
 
             activeTodayDateStr = currentTodayStr;
             let todayKeyPrefix = getDateKeyPrefixFromInput(currentTodayStr);
 
-            activeTodayListenerRef = db.ref('resultsData/blocks').orderByKey().startAt(todayKeyPrefix).endAt(todayKeyPrefix + "\uf8ff");
+            activeTodayListenerRef = db.ref('resultsData/blocks')
+                .orderByKey()
+                .startAt(todayKeyPrefix)
+                .endAt(todayKeyPrefix + "\uf8ff");
+
             activeTodayListenerRef.on('value', snapshot => {
                 globalDatabaseCache = snapshot.exists() ? snapshot.val() : {};
-                writeLocalCache(todayKeyPrefix, globalDatabaseCache);
-                if ((document.getElementById('dateFilterInput').value || getISTDateInputStr()) === getISTDateInputStr()) processSnapshotData(globalDatabaseCache);
+                let selectedDateVal = document.getElementById('dateFilterInput').value || getISTDateInputStr();
+                if (selectedDateVal === getISTDateInputStr()) {
+                    processSnapshotData(globalDatabaseCache);
+                }
                 cleanOldFirebaseData();
             });
         }
 
-        function initApp(db) {
+        function initApp() {
+            const db = firebase.database();
+            db.ref('settings').on('value', s => { if(s.exists()) globalSettingsData = s.val(); });
+
             attachTodayListener(db);
+
             setInterval(() => {
                 let nowCheck = getISTDate();
+
                 let latestTodayStr = getISTDateInputStr(nowCheck);
                 if (latestTodayStr !== activeTodayDateStr) {
                     let dateInput = document.getElementById('dateFilterInput');
                     let wasOnPreviousToday = (dateInput.value === activeTodayDateStr);
                     syncDatePickerLimits();
-                    if (wasOnPreviousToday) dateInput.value = latestTodayStr;
+                    if (wasOnPreviousToday) {
+                        dateInput.value = latestTodayStr;
+                    }
                     cleanupDone = false;
                     attachTodayListener(db);
                 }
@@ -775,20 +880,31 @@
                 let hCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
                 let mCheck = Math.floor(parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10) / 15) * 15;
                 let sCheck = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', second: 'numeric' }).format(nowCheck), 10);
+                
                 let active = (hCheck > 9 || (hCheck === 9 && mCheck >= 0)) && (hCheck < 22 || (hCheck === 22 && mCheck <= 0));
                 if (active && sCheck === 0) {
                     let dk = nowCheck.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '_');
                     let gk = `${dk}-${hCheck}-${mCheck}`;
+                    
                     db.ref('lastGenerated').once('value', snap => {
-                        if (snap.val() !== gk) db.ref('lastGenerated').set(gk).then(() => generateAndSave());
+                        if (snap.val() !== gk) {
+                            db.ref('lastGenerated').set(gk).then(() => generateAndSave());
+                        }
                     });
                 }
 
-                updateLiveBadgeVisibility();
                 let timer = document.getElementById('timer');
-                if (hCheck >= 9 && hCheck < 22) {
-                    let remMin = 14 - (parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10) % 15);
-                    let remSec = 59 - sCheck;
+                let currentSec = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', second: 'numeric' }).format(nowCheck), 10);
+                let currentMin = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', minute: 'numeric' }).format(nowCheck), 10);
+                let currentHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false }).format(nowCheck), 10);
+                
+                let isActiveNow = (currentHour >= 9 && currentHour < 22);
+
+                syncHeaderBadges();
+
+                if (isActiveNow) {
+                    let remMin = 14 - (currentMin % 15);
+                    let remSec = 59 - currentSec;
                     timer.innerHTML = `00h ${String(remMin).padStart(2, '0')}m ${String(remSec).padStart(2, '0')}s`;
                 } else {
                     timer.innerHTML = `MARKET CLOSED`;
