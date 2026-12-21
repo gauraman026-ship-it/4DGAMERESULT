@@ -280,7 +280,7 @@
     </div>
 
     <div id="aboutModal" class="modal-overlay" onclick="outsideClose(event, 'aboutModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">✦ ABOUT US</span><button class="modal-close" onclick="closeModal('aboutModal')">&times;</button></div><div class="modal-body"><p><strong>CΛNVΛS™ (SKILL GAME 2D)</strong> is operated under <strong>Kohinoor Enterprises Amusement</strong>.</p><ul><li><strong>Real-Time Updates:</strong> Fast live 2D chart display.</li><li><strong>Optimized Performance:</strong> Lightweight local caching for 4G networks.</li><li><strong>Absolute Integrity:</strong> Locked records upon generation.</li></ul></div></div></div>
-    <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">◆ GAME RULES & SCHEDULE</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div><div class="modal-body"><p>Draws operate automatically:</p><ul><li><strong>Hours:</strong> 09:00 AM – 10:00 PM IST.</li><li><strong>Interval:</strong> Every 15 minutes.</li><li><strong>Series:</strong> 00-09 to 90-99.</li><li><strong>Highlight:</strong> Matching double-digit suffixes in red.</li><li><strong>Archive:</strong> Last 5 days.</li></ul></div></div></div>
+    <div id="rulesModal" class="modal-overlay" onclick="outsideClose(event, 'rulesModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">◆ GAME RULES & SCHEDULE</span><button class="modal-close" onclick="closeModal('rulesModal')">&times;</button></div><div class="modal-body"><p>Draws operate automatically:</p><ul><li><strong>Hours:</strong> 09:00 AM – 10:00 PM IST.</li><li><strong>Interval:</strong> Every 15 minutes.</li><li><strong>Series:</strong> 00-09 to 90-99.</li><li><strong>Highlight:</strong> Double-digit suffixes 00–99 in red.</li><li><strong>Archive:</strong> Last 5 days.</li></ul></div></div></div>
     <div id="supportModal" class="modal-overlay" onclick="outsideClose(event, 'supportModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">☎ CUSTOMER SUPPORT</span><button class="modal-close" onclick="closeModal('supportModal')">&times;</button></div><div class="modal-body"><p>Support desk available 09:00 AM – 10:00 PM IST via authorized distributor.</p></div></div></div>
     <div id="privacyModal" class="modal-overlay" onclick="outsideClose(event, 'privacyModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">🔒 PRIVACY POLICY</span><button class="modal-close" onclick="closeModal('privacyModal')">&times;</button></div><div class="modal-body"><p>No personal data is collected to view results.</p></div></div></div>
     <div id="termsModal" class="modal-overlay" onclick="outsideClose(event, 'termsModal')"><div class="modal-card"><div class="modal-header"><span class="modal-title">⚖ TERMS & CONDITIONS</span><button class="modal-close" onclick="closeModal('termsModal')">&times;</button></div><div class="modal-body"><p>Strictly 18+ for informational and entertainment purposes only.</p></div></div></div>
@@ -290,6 +290,7 @@
         const RETENTION_MS = RETENTION_DAYS * 86400000;
         const CACHE_PREFIX = 'canvas2d_cache_v1_';
         const allSeriesBases = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90];
+        const DOUBLE_SUFFIX_SET = new Set(['00', '11', '22', '33', '44', '55', '66', '77', '88', '99']);
 
         let tapCount = 0, tapTimer = null;
         document.getElementById('bottomCornerTrigger').addEventListener('click', () => {
@@ -356,8 +357,11 @@
 
         function formatCellNumber(val) {
             const clean = String(val).trim();
-            if (clean.length === 4 && clean[2] === clean[3]) {
-                return `${clean.slice(0, 2)}<span class="red-pair">${clean.slice(2, 4)}</span>`;
+            if (clean.length >= 4) {
+                const suffix = clean.slice(-2);
+                if (DOUBLE_SUFFIX_SET.has(suffix)) {
+                    return `${clean.slice(0, -2)}<span class="red-pair">${suffix}</span>`;
+                }
             }
             return clean;
         }
@@ -415,7 +419,11 @@
             return rawHtml
                 .replace(/<span class="live-indicator[^"]*"[^>]*>.*?<\/span>/gi, '')
                 .replace(/<span class="block-date-badge[^"]*"[^>]*>.*?<\/span>/gi, '')
-                .replace(/style="[^"]*"/gi, '');
+                .replace(/style="[^"]*"/gi, '')
+                .replace(/(<div class="cell">)([\s\S]*?)(<\/div>)/gi, (_, open, inner, close) => {
+                    const digits = inner.replace(/<[^>]+>/g, '').trim();
+                    return `${open}${formatCellNumber(digits)}${close}`;
+                });
         }
 
         function processSnapshotData(blocksObj) {
